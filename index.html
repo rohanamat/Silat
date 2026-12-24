@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Gelanggang Pencak Silat — Cup &amp; Liga</title>
+<style>
+  :root {
+    --bg: #0b1014;
+    --surface: #141c23;
+    --surface-2: #1d2730;
+    --border: #2a3742;
+    --text: #f3f6f8;
+    --muted: #93a3b0;
+    --gold: #f5b942;
+    --gold-dim: rgba(245, 185, 66, 0.16);
+    --red: #e5484d;
+    --blue: #3b82f6;
+    --green: #16804a;
+    --green-bright: #22c55e;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: radial-gradient(circle at top center, #182722 0%, var(--bg) 52%);
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: rgba(11, 16, 20, 0.92);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    gap: 8px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #d97706, #b91c1c);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 16px;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(217, 119, 6, 0.35);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand span {
+    display: block;
+    font-size: 11px;
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .icon-btn:hover { background: var(--surface-2); border-color: #3d4f5f; }
+  .icon-btn:active { transform: scale(0.97); }
+
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .view { display: none; flex-direction: column; gap: 12px; }
+  .view.active { display: flex; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #163024 0%, #141c23 55%, #2b1718 100%);
+    border: 1px solid rgba(245, 185, 66, 0.35);
+    border-radius: 18px;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--gold-dim);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+
+  .hero h2 {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.2;
+    font-weight: 800;
+  }
+
+  .hero p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .stat-pill {
+    background: rgba(11, 16, 20, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+
+  .stat-pill .val {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--gold);
+  }
+
+  .stat-pill .lbl {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .section-title {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .fighter-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  @media (min-width: 640px) {
+    .fighter-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .fighter-card {
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    transition: border-color 0.15s, transform 0.12s, background 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .fighter-card:hover { border-color: #4b5d6c; }
+  .fighter-card.selected {
+    border-color: var(--gold);
+    background: linear-gradient(180deg, rgba(245, 185, 66, 0.12), var(--surface-2));
+    box-shadow: 0 0 0 1px rgba(245, 185, 66, 0.25);
+  }
+
+  .fighter-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 14px;
+    flex-shrink: 0;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+  }
+
+  .fighter-name { font-size: 14px; font-weight: 800; line-height: 1.1; }
+  .fighter-style { font-size: 11px; color: var(--muted); }
+
+  .mini-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .mini-bar-row span { width: 26px; flex-shrink: 0; }
+
+  .mini-bar {
+    flex: 1;
+    height: 5px;
+    background: #0d1318;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .mini-bar > i {
+    display: block;
+    height: 100%;
+    background: var(--gold);
+    border-radius: 99px;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  @media (min-width: 560px) {
+    .mode-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .mode-btn {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    background: var(--surface-2);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: transform 0.12s, border-color 0.15s;
+  }
+
+  .mode-btn:active { transform: scale(0.985); }
+  .mode-btn.cup { border-color: rgba(245, 185, 66, 0.5); background: linear-gradient(135deg, rgba(245, 185, 66, 0.14), var(--surface-2)); }
+  .mode-btn.league { border-color: rgba(34, 197, 94, 0.5); background: linear-gradient(135deg, rgba(34, 197, 94, 0.14), var(--surface-2)); }
+  .mode-btn strong { font-size: 15px; display: flex; align-items: center; gap: 6px; }
+  .mode-btn small { font-size: 12px; color: var(--muted); line-height: 1.35; }
+
+  .primary-btn {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #111827;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: filter 0.15s, transform 0.1s;
+  }
+
+  .primary-btn:hover { filter: brightness(1.06); }
+  .primary-btn:active { transform: scale(0.98); }
+  .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .secondary-btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .secondary-btn:hover { border-color: #4b5d6c; }
+
+  /* Bracket */
+  .bracket-rounds {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  @media (min-width: 680px) {
+    .bracket-rounds { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .round-col h4 {
+    margin: 0 0 8px 0;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: var(--gold);
+    letter-spacing: 0.5px;
+  }
+
+  .match-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+
+  .match-box.player-next {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 1px rgba(245, 185, 66, 0.35);
+  }
+
+  .match-slot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 6px;
+    border-radius: 6px;
+  }
+
+  .match-slot + .match-slot { margin-top: 3px; }
+  .match-slot.win { background: rgba(34, 197, 94, 0.14); color: #86efac; font-weight: 700; }
+  .match-slot.me { color: var(--gold); font-weight: 700; }
+  .match-slot.tbd { color: var(--muted); font-style: italic; }
+
+  /* League Table */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th, td {
+    padding: 8px 6px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th:nth-child(2), td:nth-child(2) { text-align: left; }
+  th { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  tr.me-row td { background: rgba(245, 185, 66, 0.08); color: var(--gold); font-weight: 700; }
+  tr.leader-row td:first-child { color: var(--green-bright); font-weight: 800; }
+
+  /* Arena HUD */
+  .hud {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 8px;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+  }
+
+  .fighter-hud {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .fighter-hud.right { text-align: right; }
+
+  .hud-name {
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hud-name.red { color: #ff7b7f; }
+  .hud-name.blue { color: #7bb2ff; }
+
+  .bar-track {
+    height: 11px;
+    background: #0b1014;
+    border-radius: 99px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .bar-fill {
+    height: 100%;
+    transition: width 0.08s linear;
+  }
+
+  .bar-fill.hp-red { background: linear-gradient(90deg, #b91c1c, #ef4444); }
+  .bar-fill.hp-blue { background: linear-gradient(90deg, #2563eb, #60a5fa); float: right; }
+
+  .stam-track {
+    height: 5px;
+    background: #0b1014;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .stam-fill {
+    height: 100%;
+    background: var(--gold);
+    transition: width 0.08s linear;
+  }
+
+  .stam-fill.right { float: right; }
+
+  .hud-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .hud-meta strong { color: var(--text); }
+
+  .center-clock {
+    text-align: center;
+    padding: 4px 10px;
+    background: #0b1014;
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    min-width: 72px;
+  }
+
+  .clock-round { font-size: 10px; font-weight: 700; color: var(--gold); text-transform: uppercase; }
+  .clock-time { font-size: 20px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 390px;
+    background: #0c1411;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .overlay-banner {
+    position: absolute;
+    inset: 0;
+    background: rgba(11, 16, 20, 0.72);
+    backdrop-filter: blur(2px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 16px;
+    gap: 10px;
+    z-index: 10;
+  }
+
+  .overlay-banner.show { display: flex; }
+  .overlay-banner h3 { margin: 0; font-size: 24px; color: var(--gold); font-weight: 900; }
+  .overlay-banner p { margin: 0; font-size: 13px; color: #e2e8f0; max-width: 360px; }
+
+  /* Android-style Touch Controls */
+  .controls-bar {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 10px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .dpad-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .action-group {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  @media (min-width: 560px) {
+    .action-group { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .ctrl-btn {
+    touch-action: manipulation;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid #354552;
+    border-radius: 14px;
+    padding: 12px 8px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 54px;
+    transition: transform 0.06s, background 0.08s;
+  }
+
+  .ctrl-btn small { font-size: 10px; font-weight: 600; color: var(--muted); }
+  .ctrl-btn:active, .ctrl-btn.pressed { transform: scale(0.94); filter: brightness(1.22); }
+  .ctrl-btn.punch { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.14); }
+  .ctrl-btn.kick { border-color: rgba(245, 185, 66, 0.6); background: rgba(245, 185, 66, 0.14); }
+  .ctrl-btn.throw { border-color: rgba(168, 85, 247, 0.6); background: rgba(168, 85, 247, 0.14); }
+  .ctrl-btn.block { border-color: rgba(59, 130, 246, 0.6); background: rgba(59, 130, 246, 0.14); }
+
+  .footer-hint {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .badge-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--gold-dim);
+    color: var(--gold);
+  }
+</style>
+<meta name="theme-color" content="#0b1014">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Silat Cup">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">PS</div>
+    <div>
+      <h1>Gelanggang Pencak Silat</h1>
+      <span>Tournament Cup &amp; Liga Android</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" id="btn-home" title="Beranda">🏠 Menu</button>
+    <button class="icon-btn" id="btn-sound" title="Suara">🔊 Suara</button>
+  </div>
+</header>
+
+<main>
+  <!-- MENU VIEW -->
+  <section id="view-menu" class="view active">
+    <div class="hero">
+      <span class="hero-tag">Prototipe Mobile-First</span>
+      <h2>Kuasai Gelanggang, Rebut Sabuk Juara</h2>
+      <p>Pilih pendekar andalanmu lalu bertanding dalam format <strong>Tournament Cup</strong> (sistem gugur 8 pesilat) atau <strong>Liga Silat</strong> (klasemen 6 pesilat). Menggunakan aturan skor juri: Pukulan +1, Tendangan +2, Bantingan +3.</p>
+      <div class="stats-row">
+        <div class="stat-pill">
+          <div class="val" id="stat-cup">0</div>
+          <div class="lbl">Juara Cup</div>
+        </div>
+        <div class="stat-pill">
+          <div class="val" id="stat-league">0</div>
+          <div class="lbl">Juara Liga</div>
+        </div>
+        <div class="stat-pill">
+          <div class="val" id="stat-wins">0</div>
+          <div class="lbl">Total Menang</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">1. Pilih Pesilat</h3>
+      <div class="fighter-grid" id="fighter-grid"></div>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">2. Pilih Mode Kompetisi</h3>
+      <div class="mode-grid">
+        <button class="mode-btn cup" id="btn-start-cup">
+          <strong>🏆 Tournament Cup (8 Pesilat)</strong>
+          <small>Sistem gugur cepat: Perempat Final → Semifinal → Final. Kalah langsung tersingkir.</small>
+        </button>
+        <button class="mode-btn league" id="btn-start-league">
+          <strong>📊 Liga Silat (6 Pesilat)</strong>
+          <small>Sistem kompetisi penuh 5 pekan. Menang 3 poin, Seri 1 poin, rebut posisi puncak klasemen.</small>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CUP BRACKET VIEW -->
+  <section id="view-cup" class="view">
+    <div class="card row-actions">
+      <div>
+        <span class="badge-pill">Tournament Cup</span>
+        <h3 style="margin:4px 0 0 0;font-size:17px;" id="cup-status-title">Bagan Perempat Final</h3>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="secondary-btn" id="btn-cup-reset">Reset Cup</button>
+        <button class="primary-btn" id="btn-cup-fight">Mainkan Laga Berikutnya</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="bracket-rounds" id="cup-bracket"></div>
+    </div>
+  </section>
+
+  <!-- LEAGUE VIEW -->
+  <section id="view-league" class="view">
+    <div class="card row-actions">
+      <div>
+        <span class="badge-pill" style="background:rgba(34,197,94,0.16);color:#4ade80;">Liga Silat</span>
+        <h3 style="margin:4px 0 0 0;font-size:17px;" id="league-status-title">Klasemen Pekan 1 / 5</h3>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="secondary-btn" id="btn-league-reset">Reset Liga</button>
+        <button class="primary-btn" id="btn-league-fight">Mainkan Pekan Berikutnya</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Pesilat</th>
+              <th>M</th>
+              <th>W</th>
+              <th>S</th>
+              <th>K</th>
+              <th>Skor+</th>
+              <th>Poin</th>
+            </tr>
+          </thead>
+          <tbody id="league-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARENA VIEW -->
+  <section id="view-arena" class="view">
+    <div class="hud">
+      <div class="fighter-hud">
+        <div class="hud-name red" id="hud-p1-name">Raka (Sudut Merah)</div>
+        <div class="bar-track"><div class="bar-fill hp-red" id="hud-p1-hp" style="width:100%"></div></div>
+        <div class="stam-track"><div class="stam-fill" id="hud-p1-stam" style="width:100%"></div></div>
+        <div class="hud-meta">
+          <span>HP <strong id="hud-p1-hp-txt">100</strong></span>
+          <span>Skor <strong id="hud-p1-score">0</strong></span>
+        </div>
+      </div>
+
+      <div class="center-clock">
+        <div class="clock-round" id="hud-round">RONDE 1/3</div>
+        <div class="clock-time" id="hud-timer">25</div>
+      </div>
+
+      <div class="fighter-hud right">
+        <div class="hud-name blue" id="hud-p2-name">Lawan (Sudut Biru)</div>
+        <div class="bar-track"><div class="bar-fill hp-blue" id="hud-p2-hp" style="width:100%"></div></div>
+        <div class="stam-track"><div class="stam-fill right" id="hud-p2-stam" style="width:100%"></div></div>
+        <div class="hud-meta">
+          <span>Skor <strong id="hud-p2-score">0</strong></span>
+          <span>HP <strong id="hud-p2-hp-txt">100</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="arena-canvas"></canvas>
+      <div class="overlay-banner" id="arena-overlay">
+        <h3 id="overlay-title">RONDE 1</h3>
+        <p id="overlay-sub">Bersiap di gelanggang...</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;" id="overlay-actions"></div>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="dpad-group">
+        <button class="ctrl-btn" id="btn-left">◀<small>Mundur</small></button>
+        <button class="ctrl-btn" id="btn-right">▶<small>Maju</small></button>
+      </div>
+      <div class="action-group">
+        <button class="ctrl-btn punch" id="btn-punch">👊 Pukul<small>+1 Poin</small></button>
+        <button class="ctrl-btn kick" id="btn-kick">🦵 Tendang<small>+2 Poin</small></button>
+        <button class="ctrl-btn throw" id="btn-throw">🌀 Banting<small>+3 Poin</small></button>
+        <button class="ctrl-btn block" id="btn-block">🛡️ Tangkis<small>Tahan</small></button>
+      </div>
+    </div>
+    <div class="footer-hint">Kontrol HP: ketuk/tahan tombol di atas • Keyboard: A/D gerak, J pukul, K tendang, L banting, Spasi tangkis</div>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const ROSTER = [
+    { id: 'raka', name: 'Raka', style: 'Macan Putih', color: '#e5484d', sash: '#f5b942', pwr: 78, spd: 82, def: 75, stam: 82 },
+    { id: 'sari', name: 'Sari', style: 'Elang Selatan', color: '#10b981', sash: '#fde047', pwr: 72, spd: 92, def: 72, stam: 88 },
+    { id: 'bima', name: 'Bima', style: 'Harimau Hitam', color: '#f97316', sash: '#ef4444', pwr: 92, spd: 70, def: 80, stam: 76 },
+    { id: 'dewi', name: 'Dewi', style: 'Teratai Emas', color: '#8b5cf6', sash: '#f5b942', pwr: 74, spd: 80, def: 90, stam: 92 },
+    { id: 'galang', name: 'Galang', style: 'Garuda Muda', color: '#06b6d4', sash: '#ffffff', pwr: 80, spd: 78, def: 76, stam: 80 },
+    { id: 'darma', name: 'Darma', style: 'Siliwangi', color: '#3b82f6', sash: '#facc15', pwr: 84, spd: 74, def: 82, stam: 78 },
+    { id: 'kirana', name: 'Kirana', style: 'Merpati Putih', color: '#ec4899', sash: '#f8fafc', pwr: 76, spd: 88, def: 78, stam: 84 },
+    { id: 'tegar', name: 'Tegar', style: 'Banteng Besi', color: '#64748b', sash: '#f97316', pwr: 88, spd: 68, def: 86, stam: 74 }
+  ];
+
+  const SAVE_KEY = 'gelanggang_silat_save_v1';
+  const TOTAL_ROUNDS = 3;
+  const ROUND_SECONDS = 25;
+
+  let save = { cupWins: 0, leagueWins: 0, totalWins: 0 };
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) save = Object.assign(save, JSON.parse(raw));
+  } catch (_) {}
+
+  function persistSave() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {}
+    document.getElementById('stat-cup').textContent = save.cupWins;
+    document.getElementById('stat-league').textContent = save.leagueWins;
+    document.getElementById('stat-wins').textContent = save.totalWins;
+  }
+
+  // Audio Synthesizer (Web Audio API)
+  let audioCtx = null;
+  let soundOn = true;
+
+  function ensureAudio() {
+    if (!soundOn) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, dur, type = 'sine', vol = 0.14, endFreq = null) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur);
+  }
+
+  function sfxGong() {
+    playTone(130, 0.9, 'triangle', 0.22, 118);
+    playTone(260, 0.7, 'sine', 0.1, 240);
+  }
+
+  function sfxHit(heavy = false) {
+    playTone(heavy ? 110 : 165, heavy ? 0.16 : 0.1, 'sawtooth', heavy ? 0.18 : 0.12, 42);
+  }
+
+  function sfxBlock() {
+    playTone(420, 0.08, 'square', 0.09, 240);
+  }
+
+  function sfxWin() {
+    [440, 554, 659, 880].forEach((f, i) => {
+      setTimeout(() => playTone(f, 0.22, 'triangle', 0.12), i * 95);
+    });
+  }
+
+  // App State
+  let selectedId = 'raka';
+  let currentMode = null; // 'cup' | 'league'
+  let cupState = null;
+  let leagueState = null;
+
+  // Views
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (id !== 'view-arena') stopArenaLoop();
+    if (id === 'view-arena') resizeCanvas();
+  }
+
+  // Render Fighter Grid
+  function renderRoster() {
+    const grid = document.getElementById('fighter-grid');
+    grid.innerHTML = '';
+    ROSTER.slice(0, 4).forEach(f => {
+      const btn = document.createElement('button');
+      btn.className = 'fighter-card' + (f.id === selectedId ? ' selected' : '');
+      btn.innerHTML = `
+        <div class="fighter-top">
+          <div class="avatar" style="background:${f.color}">${f.name[0]}</div>
+          <div>
+            <div class="fighter-name">${f.name}</div>
+            <div class="fighter-style">${f.style}</div>
+          </div>
+        </div>
+        <div class="mini-bar-row"><span>PWR</span><div class="mini-bar"><i style="width:${f.pwr}%"></i></div></div>
+        <div class="mini-bar-row"><span>SPD</span><div class="mini-bar"><i style="width:${f.spd}%;background:#38bdf8"></i></div></div>
+        <div class="mini-bar-row"><span>DEF</span><div class="mini-bar"><i style="width:${f.def}%;background:#4ade80"></i></div></div>
+      `;
+      btn.addEventListener('click', () => {
+        selectedId = f.id;
+        renderRoster();
+        playTone(520, 0.06, 'sine', 0.06);
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function getFighter(id) {
+    return ROSTER.find(f => f.id === id) || ROSTER[0];
+  }
+
+  // ---------------- CUP MODE ----------------
+  function initCup() {
+    const player = getFighter(selectedId);
+    const others = shuffle(ROSTER.filter(f => f.id !== selectedId)).slice(0, 7);
+    const participants = [player, ...others];
+    cupState = {
+      roundIndex: 0, // 0=QF, 1=SF, 2=F, 3=Done
+      rounds: [
+        [
+          { a: participants[0], b: participants[1], winner: null },
+          { a: participants[2], b: participants[3], winner: null },
+          { a: participants[4], b: participants[5], winner: null },
+          { a: participants[6], b: participants[7], winner: null }
+        ],
+        [
+          { a: null, b: null, winner: null },
+          { a: null, b: null, winner: null }
+        ],
+        [
+          { a: null, b: null, winner: null }
+        ]
+      ],
+      playerAlive: true,
+      champion: null
+    };
+    renderCup();
+    showView('view-cup');
+  }
+
+  function getNextCupPlayerMatch() {
+    if (!cupState || !cupState.playerAlive || cupState.roundIndex > 2) return null;
+    const matches = cupState.rounds[cupState.roundIndex];
+    for (let i = 0; i < matches.length; i++) {
+      const m = matches[i];
+      if (!m.winner && m.a && m.b && (m.a.id === selectedId || m.b.id === selectedId)) {
+        return { round: cupState.roundIndex, index: i, match: m };
+      }
+    }
+    return null;
+  }
+
+  function simMatch(a, b) {
+    const scoreA = a.pwr * 0.4 + a.spd * 0.3 + a.def * 0.3 + Math.random() * 28;
+    const scoreB = b.pwr * 0.4 + b.spd * 0.3 + b.def * 0.3 + Math.random() * 28;
+    return scoreA >= scoreB ? a : b;
+  }
+
+  function advanceCupRoundIfComplete() {
+    const r = cupState.roundIndex;
+    const matches = cupState.rounds[r];
+    matches.forEach(m => {
+      if (!m.winner && m.a && m.b && m.a.id !== selectedId && m.b.id !== selectedId) {
+        m.winner = simMatch(m.a, m.b);
+      }
+    });
+    if (matches.every(m => m.winner)) {
+      if (r < 2) {
+        const next = cupState.rounds[r + 1];
+        for (let i = 0; i < next.length; i++) {
+          next[i].a = matches[i * 2].winner;
+          next[i].b = matches[i * 2 + 1].winner;
+        }
+        cupState.roundIndex = r + 1;
+      } else {
+        cupState.champion = matches[0].winner;
+        cupState.roundIndex = 3;
+        if (cupState.champion.id === selectedId) {
+          save.cupWins += 1;
+          persistSave();
+        }
+      }
+    }
+  }
+
+  function renderCup() {
+    const labels = ['Perempat Final', 'Semifinal', 'Final'];
+    const wrap = document.getElementById('cup-bracket');
+    wrap.innerHTML = '';
+    const nextMatch = getNextCupPlayerMatch();
+
+    cupState.rounds.forEach((matches, rIdx) => {
+      const col = document.createElement('div');
+      col.className = 'round-col';
+      col.innerHTML = `<h4>${labels[rIdx]}</h4>`;
+      matches.forEach((m, mIdx) => {
+        const box = document.createElement('div');
+        const isNext = nextMatch && nextMatch.round === rIdx && nextMatch.index === mIdx;
+        box.className = 'match-box' + (isNext ? ' player-next' : '');
+        const slotHtml = (f) => {
+          if (!f) return `<div class="match-slot tbd"><span>Menunggu...</span></div>`;
+          const cls = ['match-slot'];
+          if (m.winner && m.winner.id === f.id) cls.push('win');
+          if (f.id === selectedId) cls.push('me');
+          return `<div class="${cls.join(' ')}"><span>${f.name}</span><span>${m.winner && m.winner.id === f.id ? '✓' : ''}</span></div>`;
+        };
+        box.innerHTML = slotHtml(m.a) + slotHtml(m.b);
+        col.appendChild(box);
+      });
+      wrap.appendChild(col);
+    });
+
+    const titleEl = document.getElementById('cup-status-title');
+    const fightBtn = document.getElementById('btn-cup-fight');
+    if (cupState.champion) {
+      titleEl.textContent = cupState.champion.id === selectedId
+        ? '🏆 Selamat! Kamu Juara Tournament Cup!'
+        : `Juara Cup: ${cupState.champion.name}`;
+      fightBtn.textContent = 'Cup Selesai';
+      fightBtn.disabled = true;
+    } else if (!cupState.playerAlive) {
+      titleEl.textContent = 'Tersingkir dari Tournament Cup';
+      fightBtn.textContent = 'Main Cup Baru';
+      fightBtn.disabled = false;
+    } else {
+      titleEl.textContent = `Babak ${labels[cupState.roundIndex]}`;
+      fightBtn.textContent = 'Mainkan Laga Berikutnya';
+      fightBtn.disabled = false;
+    }
+  }
+
+  // ---------------- LEAGUE MODE ----------------
+  function initLeague() {
+    const player = getFighter(selectedId);
+    const others = shuffle(ROSTER.filter(f => f.id !== selectedId)).slice(0, 5);
+    const teams = [player, ...others];
+    // Circle method round-robin (6 teams => 5 weeks)
+    const ids = teams.map(t => t.id);
+    const schedule = [];
+    for (let w = 0; w < 5; w++) {
+      const weekMatches = [];
+      for (let i = 0; i < 3; i++) {
+        weekMatches.push([ids[i], ids[5 - i]]);
+      }
+      schedule.push(weekMatches);
+      // rotate keeping index 0 fixed
+      const last = ids.pop();
+      ids.splice(1, 0, last);
+    }
+
+    const table = {};
+    teams.forEach(t => {
+      table[t.id] = { fighter: t, p: 0, w: 0, d: 0, l: 0, sf: 0, pts: 0 };
+    });
+
+    leagueState = { week: 0, schedule, table, done: false };
+    renderLeague();
+    showView('view-league');
+  }
+
+  function applyLeagueResult(idA, idB, scoreA, scoreB) {
+    const A = leagueState.table[idA];
+    const B = leagueState.table[idB];
+    A.p += 1; B.p += 1;
+    A.sf += scoreA; B.sf += scoreB;
+    if (scoreA > scoreB) {
+      A.w += 1; A.pts += 3;
+      B.l += 1;
+    } else if (scoreB > scoreA) {
+      B.w += 1; B.pts += 3;
+      A.l += 1;
+    } else {
+      A.d += 1; A.pts += 1;
+      B.d += 1; B.pts += 1;
+    }
+  }
+
+  function renderLeague() {
+    const rows = Object.values(leagueState.table).sort((a, b) => {
+      if (b.pts !== a.pts) return b.pts - a.pts;
+      if (b.w !== a.w) return b.w - a.w;
+      return b.sf - a.sf;
+    });
+    const tbody = document.getElementById('league-tbody');
+    tbody.innerHTML = '';
+    rows.forEach((r, idx) => {
+      const tr = document.createElement('tr');
+      if (r.fighter.id === selectedId) tr.classList.add('me-row');
+      if (idx === 0) tr.classList.add('leader-row');
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td>${r.fighter.name} <small style="color:#93a3b0">${r.fighter.style}</small></td>
+        <td>${r.p}</td>
+        <td>${r.w}</td>
+        <td>${r.d}</td>
+        <td>${r.l}</td>
+        <td>${r.sf}</td>
+        <td><strong>${r.pts}</strong></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const titleEl = document.getElementById('league-status-title');
+    const fightBtn = document.getElementById('btn-league-fight');
+    if (leagueState.done) {
+      const champ = rows[0].fighter;
+      titleEl.textContent = champ.id === selectedId
+        ? '🏆 Selamat! Kamu Juara Liga Silat!'
+        : `Juara Liga: ${champ.name}`;
+      fightBtn.textContent = 'Liga Selesai';
+      fightBtn.disabled = true;
+    } else {
+      titleEl.textContent = `Klasemen Pekan ${leagueState.week + 1} / 5`;
+      fightBtn.textContent = 'Mainkan Pekan Berikutnya';
+      fightBtn.disabled = false;
+    }
+  }
+
+  // ---------------- ARENA ENGINE ----------------
+  const canvas = document.getElementById('arena-canvas');
+  const ctx = canvas.getContext('2d');
+  let rafId = null;
+  let lastTs = 0;
+
+  const WORLD_W = 800;
+  const WORLD_H = 450;
+  const GROUND_Y = 368;
+  const RING_MIN_X = 78;
+  const RING_MAX_X = 722;
+
+  const input = { left: false, right: false, block: false };
+  let match = null;
+  let particles = [];
+  let floatingTexts = [];
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(canvas.width / WORLD_W, 0, 0, canvas.height / WORLD_H, 0, 0);
+  }
+
+  window.addEventListener('resize', () => {
+    if (document.getElementById('view-arena').classList.contains('active')) resizeCanvas();
+  });
+
+  function makeActor(fighter, x, facing, corner) {
+    return {
+      fighter,
+      corner,
+      x,
+      vx: 0,
+      facing,
+      hp: 100,
+      stam: 100,
+      score: 0,
+      state: 'idle', // idle | move | punch | kick | throw | block | hurt | down
+      stateTimer: 0,
+      hitDone: false,
+      anim: 0,
+      aiCooldown: 0.45
+    };
+  }
+
+  function startMatch(playerFighter, oppFighter, modeContext) {
+    currentMode = modeContext.mode;
+    match = {
+      p1: makeActor(playerFighter, 250, 1, 'red'),
+      p2: makeActor(oppFighter, 550, -1, 'blue'),
+      round: 1,
+      timer: ROUND_SECONDS,
+      phase: 'intro', // intro | active | round_end | over
+      phaseTimer: 1.5,
+      modeContext,
+      shake: 0
+    };
+    particles = [];
+    floatingTexts = [];
+
+    document.getElementById('hud-p1-name').textContent = `${playerFighter.name} (Merah)`;
+    document.getElementById('hud-p2-name').textContent = `${oppFighter.name} (Biru)`;
+    updateHud();
+    showView('view-arena');
+    showOverlay(`RONDE 1`, `${playerFighter.name} vs ${oppFighter.name}`, []);
+    sfxGong();
+    stopArenaLoop();
+    lastTs = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function stopArenaLoop() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function showOverlay(title, sub, actions) {
+    const ov = document.getElementById('arena-overlay');
+    document.getElementById('overlay-title').textContent = title;
+    document.getElementById('overlay-sub').textContent = sub;
+    const act = document.getElementById('overlay-actions');
+    act.innerHTML = '';
+    actions.forEach(a => {
+      const b = document.createElement('button');
+      b.className = a.primary ? 'primary-btn' : 'secondary-btn';
+      b.textContent = a.label;
+      b.addEventListener('click', a.onClick);
+      act.appendChild(b);
+    });
+    ov.classList.add('show');
+  }
+
+  function hideOverlay() {
+    document.getElementById('arena-overlay').classList.remove('show');
+  }
+
+  function spawnSpark(x, y, color, count = 8) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 80 + Math.random() * 190;
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 60,
+        life: 0.25 + Math.random() * 0.25,
+        color,
+        r: 2.5 + Math.random() * 3.5
+      });
+    }
+  }
+
+  function spawnText(x, y, text, color) {
+    floatingTexts.push({ x, y, text, color, life: 0.9 });
+  }
+
+  function tryAttack(actor, type) {
+    if (!match || match.phase !== 'active') return;
+    if (actor.state === 'hurt' || actor.state === 'down') return;
+    if (actor.state === 'punch' || actor.state === 'kick' || actor.state === 'throw') return;
+
+    const costs = { punch: 10, kick: 18, throw: 26 };
+    const durs = { punch: 0.28, kick: 0.42, throw: 0.56 };
+    if (actor.stam < costs[type]) {
+      if (actor === match.p1) spawnText(actor.x, GROUND_Y - 125, 'STAMINA HABIS', '#fbbf24');
+      return;
+    }
+
+    actor.stam -= costs[type];
+    actor.state = type;
+    actor.stateTimer = durs[type];
+    actor.hitDone = false;
+    playTone(type === 'punch' ? 280 : type === 'kick' ? 190 : 140, 0.08, 'sine', 0.05, 80);
+  }
+
+  function resolveHit(att, def) {
+    const dist = Math.abs(att.x - def.x);
+    const ranges = { punch: 96, kick: 126, throw: 86 };
+    if (dist > ranges[att.state]) return;
+
+    const baseDmg = { punch: 8, kick: 14, throw: 20 }[att.state];
+    const pts = { punch: 1, kick: 2, throw: 3 }[att.state];
+    const label = { punch: '+1 PUKULAN', kick: '+2 TENDANGAN', throw: '+3 BANTINGAN' }[att.state];
+
+    const pwrScale = 0.8 + att.fighter.pwr / 220;
+    const defScale = 1 - def.fighter.def / 420;
+    let dmg = baseDmg * pwrScale * defScale;
+
+    if (def.state === 'block' && att.state !== 'throw') {
+      dmg *= 0.25;
+      def.stam = Math.min(100, def.stam + 8);
+      def.x += att.facing * 12;
+      spawnSpark((att.x + def.x) / 2, GROUND_Y - 82, '#60a5fa', 6);
+      spawnText(def.x, GROUND_Y - 135, 'TANGKIS!', '#7dd3fc');
+      sfxBlock();
+    } else if (def.state === 'block' && att.state === 'throw') {
+      dmg *= 0.65;
+      att.score += 1;
+      spawnText(def.x, GROUND_Y - 140, 'TAHAN BANTING', '#d8b4fe');
+      sfxHit(false);
+    } else {
+      att.score += pts;
+      def.state = att.state === 'throw' ? 'down' : 'hurt';
+      def.stateTimer = att.state === 'throw' ? 0.68 : 0.26;
+      def.x += att.facing * (att.state === 'throw' ? 38 : att.state === 'kick' ? 24 : 14);
+      match.shake = att.state === 'punch' ? 4 : 8;
+      spawnSpark((att.x + def.x) / 2, GROUND_Y - 86, att.corner === 'red' ? '#fca5a5' : '#93c5fd', att.state === 'throw' ? 14 : 9);
+      spawnText(att.x, GROUND_Y - 142, label, '#facc15');
+      sfxHit(att.state !== 'punch');
+    }
+
+    def.hp = Math.max(0, def.hp - dmg);
+    def.x = Math.max(RING_MIN_X, Math.min(RING_MAX_X, def.x));
+  }
+
+  function updateActor(actor, other, dt, isPlayer) {
+    actor.anim += dt;
+    actor.facing = actor.x <= other.x ? 1 : -1;
+
+    if (actor.stateTimer > 0) {
+      actor.stateTimer -= dt;
+      if (!actor.hitDone && (actor.state === 'punch' || actor.state === 'kick' || actor.state === 'throw')) {
+        const trigger = actor.state === 'punch' ? 0.14 : actor.state === 'kick' ? 0.20 : 0.26;
+        if (actor.stateTimer <= trigger) {
+          actor.hitDone = true;
+          resolveHit(actor, other);
+        }
+      }
+      if (actor.stateTimer <= 0) {
+        actor.state = 'idle';
+      }
+    }
+
+    const canControl = actor.state === 'idle' || actor.state === 'move' || actor.state === 'block';
+    const spd = 150 + actor.fighter.spd * 1.15;
+
+    if (isPlayer && canControl) {
+      if (input.block) {
+        actor.state = 'block';
+        actor.vx = 0;
+        actor.stam = Math.min(100, actor.stam + dt * 16);
+      } else {
+        const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+        actor.vx = dir * spd;
+        actor.state = dir !== 0 ? 'move' : 'idle';
+        actor.stam = Math.min(100, actor.stam + dt * (dir === 0 ? 22 : 13));
+      }
+    } else if (!isPlayer && canControl) {
+      // AI Logic
+      const dist = Math.abs(actor.x - other.x);
+      actor.aiCooldown -= dt;
+      actor.stam = Math.min(100, actor.stam + dt * 18);
+
+      if (actor.aiCooldown <= 0) {
+        if (dist > 118) {
+          actor.vx = actor.facing * spd * 0.85;
+          actor.state = 'move';
+        } else if (dist < 62 && Math.random() < 0.25) {
+          actor.vx = -actor.facing * spd * 0.6;
+          actor.state = 'move';
+          actor.aiCooldown = 0.22;
+        } else {
+          const r = Math.random();
+          if (other.state === 'punch' || other.state === 'kick') {
+            if (r < 0.5) {
+              actor.state = 'block';
+              actor.stateTimer = 0.35;
+              actor.aiCooldown = 0.38;
+              return;
+            }
+          }
+          if (dist < 82 && r < 0.22 && actor.stam >= 26) tryAttack(actor, 'throw');
+          else if (dist < 118 && r < 0.56 && actor.stam >= 18) tryAttack(actor, 'kick');
+          else if (dist < 92 && actor.stam >= 10) tryAttack(actor, 'punch');
+          actor.aiCooldown = 0.34 + Math.random() * 0.36;
+          actor.vx = 0;
+        }
+      }
+    } else {
+      actor.vx *= 0.82;
+    }
+
+    actor.x += actor.vx * dt;
+    actor.x = Math.max(RING_MIN_X, Math.min(RING_MAX_X, actor.x));
+
+    // Prevent full overlap
+    const minSep = 54;
+    const dx = other.x - actor.x;
+    if (Math.abs(dx) < minSep) {
+      const push = (minSep - Math.abs(dx)) * 0.5;
+      const sign = dx >= 0 ? 1 : -1;
+      actor.x = Math.max(RING_MIN_X, Math.min(RING_MAX_X, actor.x - sign * push));
+      other.x = Math.max(RING_MIN_X, Math.min(RING_MAX_X, other.x + sign * push));
+    }
+  }
+
+  function finishMatch(winner, reason) {
+    match.phase = 'over';
+    sfxWin();
+    if (winner === 'p1') {
+      save.totalWins += 1;
+      persistSave();
+    }
+
+    const p1 = match.p1, p2 = match.p2;
+    let headline = winner === 'p1' ? '🏆 MENANG!' : winner === 'p2' ? 'KALAH' : 'SERI';
+    let sub = `${reason} • Skor Akhir ${p1.score} - ${p2.score}`;
+
+    if (match.modeContext.mode === 'cup') {
+      const { round, index } = match.modeContext;
+      const m = cupState.rounds[round][index];
+      const wonCup = winner === 'p1' || (winner === 'draw' && p1.hp >= p2.hp);
+      m.winner = wonCup ? p1.fighter : p2.fighter;
+      if (!wonCup) cupState.playerAlive = false;
+      advanceCupRoundIfComplete();
+      showOverlay(headline, sub, [
+        { label: 'Lihat Bagan Cup', primary: true, onClick: () => { hideOverlay(); renderCup(); showView('view-cup'); } }
+      ]);
+    } else if (match.modeContext.mode === 'league') {
+      const { weekMatches } = match.modeContext;
+      weekMatches.forEach(([aId, bId]) => {
+        if (aId === p1.fighter.id && bId === p2.fighter.id) {
+          applyLeagueResult(aId, bId, p1.score, p2.score);
+        } else if (bId === p1.fighter.id && aId === p2.fighter.id) {
+          applyLeagueResult(aId, bId, p2.score, p1.score);
+        } else {
+          const sA = Math.floor(Math.random() * 8) + 2;
+          const sB = Math.floor(Math.random() * 8) + 2;
+          applyLeagueResult(aId, bId, sA, sB);
+        }
+      });
+      leagueState.week += 1;
+      if (leagueState.week >= 5) {
+        leagueState.done = true;
+        const top = Object.values(leagueState.table).sort((a, b) => b.pts - a.pts || b.w - a.w || b.sf - a.sf)[0];
+        if (top.fighter.id === selectedId) {
+          save.leagueWins += 1;
+          persistSave();
+        }
+      }
+      showOverlay(headline, sub, [
+        { label: 'Lihat Klasemen', primary: true, onClick: () => { hideOverlay(); renderLeague(); showView('view-league'); } }
+      ]);
+    }
+  }
+
+  function updateHud() {
+    if (!match) return;
+    document.getElementById('hud-p1-hp').style.width = `${match.p1.hp}%`;
+    document.getElementById('hud-p2-hp').style.width = `${match.p2.hp}%`;
+    document.getElementById('hud-p1-hp-txt').textContent = Math.ceil(match.p1.hp);
+    document.getElementById('hud-p2-hp-txt').textContent = Math.ceil(match.p2.hp);
+    document.getElementById('hud-p1-stam').style.width = `${match.p1.stam}%`;
+    document.getElementById('hud-p2-stam').style.width = `${match.p2.stam}%`;
+    document.getElementById('hud-p1-score').textContent = match.p1.score;
+    document.getElementById('hud-p2-score').textContent = match.p2.score;
+    document.getElementById('hud-round').textContent = `RONDE ${match.round}/${TOTAL_ROUNDS}`;
+    document.getElementById('hud-timer').textContent = Math.ceil(Math.max(0, match.timer));
+  }
+
+  function drawArena() {
+    ctx.save();
+    if (match && match.shake > 0.2) {
+      ctx.translate((Math.random() - 0.5) * match.shake, (Math.random() - 0.5) * match.shake);
+      match.shake *= 0.85;
+    }
+
+    // Background stadium
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+    bgGrad.addColorStop(0, '#0f172a');
+    bgGrad.addColorStop(0.65, '#13201b');
+    bgGrad.addColorStop(1, '#0c1512');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+    // Subtle crowd silhouettes
+    ctx.fillStyle = 'rgba(255,255,255,0.03)';
+    for (let i = 0; i < 24; i++) {
+      const cx = i * 35 + 10;
+      const ch = 40 + (i % 3) * 14;
+      ctx.fillRect(cx, 270 - ch, 26, ch);
+    }
+
+    // Spotlight glow
+    const spot = ctx.createRadialGradient(WORLD_W / 2, 120, 20, WORLD_W / 2, 260, 380);
+    spot.addColorStop(0, 'rgba(245, 185, 66, 0.14)');
+    spot.addColorStop(1, 'rgba(245, 185, 66, 0)');
+    ctx.fillStyle = spot;
+    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+    // IPSI Mat
+    ctx.fillStyle = '#0f6a3e';
+    ctx.fillRect(36, GROUND_Y - 18, WORLD_W - 72, 68);
+    ctx.fillStyle = '#14804c';
+    ctx.beginPath();
+    ctx.moveTo(76, GROUND_Y - 18);
+    ctx.lineTo(WORLD_W - 76, GROUND_Y - 18);
+    ctx.lineTo(WORLD_W - 24, WORLD_H);
+    ctx.lineTo(24, WORLD_H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Corner strips
+    ctx.fillStyle = '#e5484d';
+    ctx.fillRect(58, GROUND_Y - 18, 95, 10);
+    ctx.fillStyle = '#3b82f6';
+    ctx.fillRect(WORLD_W - 153, GROUND_Y - 18, 95, 10);
+
+    // White ring line
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(72, GROUND_Y - 6, WORLD_W - 144, 42);
+
+    // Center circle ellipse
+    ctx.beginPath();
+    ctx.ellipse(WORLD_W / 2, GROUND_Y + 14, 110, 16, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Fighters
+    if (match) {
+      drawFighter(match.p1);
+      drawFighter(match.p2);
+    }
+
+    // Particles
+    particles.forEach(p => {
+      ctx.globalAlpha = Math.max(0, p.life * 2);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    // Floating Score Text
+    ctx.font = '800 18px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    floatingTexts.forEach(t => {
+      ctx.globalAlpha = Math.max(0, t.life);
+      ctx.fillStyle = '#000';
+      ctx.fillText(t.text, t.x + 1.5, t.y + 1.5);
+      ctx.fillStyle = t.color;
+      ctx.fillText(t.text, t.x, t.y);
+    });
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+  }
+
+  function drawFighter(a) {
+    const f = a.facing;
+    const isRed = a.corner === 'red';
+    const beltColor = isRed ? '#ef4444' : '#3b82f6';
+    const bob = (a.state === 'idle' || a.state === 'move') ? Math.sin(a.anim * (a.state === 'move' ? 14 : 6)) * 3 : 0;
+
+    ctx.save();
+    ctx.translate(a.x, GROUND_Y + 8);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.38)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 34, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.scale(f, 1);
+
+    if (a.state === 'down') {
+      ctx.translate(-12, -16);
+      ctx.rotate(-1.25);
+    } else if (a.state === 'hurt') {
+      ctx.rotate(-0.18);
+    } else if (a.state === 'punch') {
+      ctx.translate(8, 0);
+    } else if (a.state === 'kick') {
+      ctx.rotate(-0.12);
+    }
+
+    // Back Leg
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 15;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-8, -48 + bob);
+    ctx.lineTo(-22, -4);
+    ctx.stroke();
+
+    // Front Leg (or Kick)
+    ctx.beginPath();
+    ctx.moveTo(8, -48 + bob);
+    if (a.state === 'kick') {
+      ctx.lineTo(74, -66);
+    } else if (a.state === 'throw') {
+      ctx.lineTo(54, -18);
+    } else {
+      ctx.lineTo(18, -4);
+    }
+    ctx.stroke();
+
+    // Torso (Baju Silat hitam)
+    ctx.fillStyle = '#111827';
+    ctx.beginPath();
+    ctx.roundRect(-20, -104 + bob, 40, 58, 12);
+    ctx.fill();
+    ctx.strokeStyle = a.fighter.color;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Corner Sash (Sabuk Merah/Biru)
+    ctx.fillStyle = beltColor;
+    ctx.fillRect(-21, -60 + bob, 42, 9);
+
+    // Head
+    ctx.fillStyle = '#eab38c';
+    ctx.beginPath();
+    ctx.arc(0, -122 + bob, 16, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Iket Kepala (Headband)
+    ctx.fillStyle = a.fighter.sash;
+    ctx.fillRect(-16, -132 + bob, 32, 6);
+
+    // Arm (Block / Punch / Guard)
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.moveTo(8, -90 + bob);
+    if (a.state === 'punch') {
+      ctx.lineTo(66, -86 + bob);
+    } else if (a.state === 'block') {
+      ctx.lineTo(26, -112 + bob);
+    } else if (a.state === 'throw') {
+      ctx.lineTo(50, -68 + bob);
+    } else {
+      ctx.lineTo(28, -76 + bob);
+    }
+    ctx.stroke();
+
+    // Glove / Fist
+    ctx.fillStyle = a.state === 'block' ? '#60a5fa' : beltColor;
+    const fx = a.state === 'punch' ? 68 : a.state === 'block' ? 28 : a.state === 'throw' ? 52 : 30;
+    const fy = a.state === 'punch' ? -86 : a.state === 'block' ? -112 : a.state === 'throw' ? -68 : -76;
+    ctx.beginPath();
+    ctx.arc(fx, fy + bob, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Block shield aura
+    if (a.state === 'block') {
+      ctx.strokeStyle = 'rgba(96, 165, 250, 0.85)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(28, -90 + bob, 28, -1.1, 1.1);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (match) {
+      if (match.phase === 'intro') {
+        match.phaseTimer -= dt;
+        if (match.phaseTimer <= 0) {
+          match.phase = 'active';
+          hideOverlay();
+        }
+      } else if (match.phase === 'active') {
+        match.timer -= dt;
+        updateActor(match.p1, match.p2, dt, true);
+        updateActor(match.p2, match.p1, dt, false);
+
+        if (match.p1.hp <= 0 || match.p2.hp <= 0) {
+          const w = match.p1.hp <= 0 ? 'p2' : 'p1';
+          finishMatch(w, 'KO / TKO!');
+        } else if (match.timer <= 0) {
+          if (match.round < TOTAL_ROUNDS) {
+            match.phase = 'round_end';
+            match.phaseTimer = 1.6;
+            sfxGong();
+            showOverlay(`AKHIR RONDE ${match.round}`, `Skor sementara ${match.p1.score} - ${match.p2.score}`, []);
+          } else {
+            let w = 'draw';
+            if (match.p1.score > match.p2.score) w = 'p1';
+            else if (match.p2.score > match.p1.score) w = 'p2';
+            else if (match.p1.hp > match.p2.hp) w = 'p1';
+            else if (match.p2.hp > match.p1.hp) w = 'p2';
+            finishMatch(w, 'Keputusan Juri');
+          }
+        }
+        updateHud();
+      } else if (match.phase === 'round_end') {
+        match.phaseTimer -= dt;
+        if (match.phaseTimer <= 0) {
+          match.round += 1;
+          match.timer = ROUND_SECONDS;
+          match.p1.stam = Math.min(100, match.p1.stam + 35);
+          match.p2.stam = Math.min(100, match.p2.stam + 35);
+          match.p1.x = 250;
+          match.p2.x = 550;
+          match.p1.state = 'idle';
+          match.p2.state = 'idle';
+          match.phase = 'intro';
+          match.phaseTimer = 1.1;
+          showOverlay(`RONDE ${match.round}`, 'Mulai bertanding!', []);
+          sfxGong();
+          updateHud();
+        }
+      }
+    }
+
+    particles = particles.filter(p => {
+      p.life -= dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 320 * dt;
+      return p.life > 0;
+    });
+
+    floatingTexts = floatingTexts.filter(t => {
+      t.life -= dt;
+      t.y -= 36 * dt;
+      return t.life > 0;
+    });
+
+    drawArena();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  // Bind UI & Controls
+  document.getElementById('btn-home').addEventListener('click', () => showView('view-menu'));
+  document.getElementById('btn-sound').addEventListener('click', (e) => {
+    soundOn = !soundOn;
+    e.currentTarget.textContent = soundOn ? '🔊 Suara' : '🔇 Bisu';
+  });
+
+  document.getElementById('btn-start-cup').addEventListener('click', () => { ensureAudio(); initCup(); });
+  document.getElementById('btn-start-league').addEventListener('click', () => { ensureAudio(); initLeague(); });
+  document.getElementById('btn-cup-reset').addEventListener('click', initCup);
+  document.getElementById('btn-league-reset').addEventListener('click', initLeague);
+
+  document.getElementById('btn-cup-fight').addEventListener('click', () => {
+    if (!cupState.playerAlive) { initCup(); return; }
+    const nm = getNextCupPlayerMatch();
+    if (!nm) return;
+    const opp = nm.match.a.id === selectedId ? nm.match.b : nm.match.a;
+    startMatch(getFighter(selectedId), opp, { mode: 'cup', round: nm.round, index: nm.index });
+  });
+
+  document.getElementById('btn-league-fight').addEventListener('click', () => {
+    if (!leagueState || leagueState.done) return;
+    const weekMatches = leagueState.schedule[leagueState.week];
+    const pm = weekMatches.find(([a, b]) => a === selectedId || b === selectedId);
+    const oppId = pm[0] === selectedId ? pm[1] : pm[0];
+    startMatch(getFighter(selectedId), getFighter(oppId), { mode: 'league', weekMatches });
+  });
+
+  function bindHold(btnId, key) {
+    const el = document.getElementById(btnId);
+    const start = (e) => { e.preventDefault(); ensureAudio(); input[key] = true; el.classList.add('pressed'); };
+    const end = () => { input[key] = false; el.classList.remove('pressed'); };
+    el.addEventListener('pointerdown', start);
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('pointerleave', end);
+  }
+
+  bindHold('btn-left', 'left');
+  bindHold('btn-right', 'right');
+  bindHold('btn-block', 'block');
+
+  document.getElementById('btn-punch').addEventListener('pointerdown', (e) => { e.preventDefault(); ensureAudio(); if (match) tryAttack(match.p1, 'punch'); });
+  document.getElementById('btn-kick').addEventListener('pointerdown', (e) => { e.preventDefault(); ensureAudio(); if (match) tryAttack(match.p1, 'kick'); });
+  document.getElementById('btn-throw').addEventListener('pointerdown', (e) => { e.preventDefault(); ensureAudio(); if (match) tryAttack(match.p1, 'throw'); });
+
+  // Keyboard support
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = true;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = true;
+    if (e.code === 'Space' || e.code === 'ShiftLeft') { e.preventDefault(); input.block = true; }
+    if (e.code === 'KeyJ' || e.code === 'KeyZ') { ensureAudio(); if (match) tryAttack(match.p1, 'punch'); }
+    if (e.code === 'KeyK' || e.code === 'KeyX') { ensureAudio(); if (match) tryAttack(match.p1, 'kick'); }
+    if (e.code === 'KeyL' || e.code === 'KeyC') { ensureAudio(); if (match) tryAttack(match.p1, 'throw'); }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = false;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = false;
+    if (e.code === 'Space' || e.code === 'ShiftLeft') input.block = false;
+  });
+
+  window.onload = () => {
+    persistSave();
+    renderRoster();
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  };
+})();
+</script>
+</body>
+</html>
