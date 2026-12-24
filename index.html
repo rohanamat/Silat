@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Gelanggang Pencak Silat — Cup &amp; Liga</title>
+<title>Gelanggang Pencak Silat — Tournament Cup</title>
 <style>
   :root {
     --bg: #0b1014;
@@ -176,7 +176,7 @@
 
   .stats-row {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 8px;
   }
 
@@ -291,9 +291,7 @@
     gap: 10px;
   }
 
-  @media (min-width: 560px) {
-    .mode-grid { grid-template-columns: 1fr 1fr; }
-  }
+
 
   .mode-btn {
     border: 1px solid var(--border);
@@ -311,7 +309,6 @@
 
   .mode-btn:active { transform: scale(0.985); }
   .mode-btn.cup { border-color: rgba(245, 185, 66, 0.5); background: linear-gradient(135deg, rgba(245, 185, 66, 0.14), var(--surface-2)); }
-  .mode-btn.league { border-color: rgba(34, 197, 94, 0.5); background: linear-gradient(135deg, rgba(34, 197, 94, 0.14), var(--surface-2)); }
   .mode-btn strong { font-size: 15px; display: flex; align-items: center; gap: 6px; }
   .mode-btn small { font-size: 12px; color: var(--muted); line-height: 1.35; }
 
@@ -389,25 +386,6 @@
   .match-slot.win { background: rgba(34, 197, 94, 0.14); color: #86efac; font-weight: 700; }
   .match-slot.me { color: var(--gold); font-weight: 700; }
   .match-slot.tbd { color: var(--muted); font-style: italic; }
-
-  /* League Table */
-  .table-wrap { overflow-x: auto; }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-  }
-
-  th, td {
-    padding: 8px 6px;
-    text-align: center;
-    border-bottom: 1px solid var(--border);
-  }
-
-  th:nth-child(2), td:nth-child(2) { text-align: left; }
-  th { font-size: 11px; color: var(--muted); text-transform: uppercase; }
-  tr.me-row td { background: rgba(245, 185, 66, 0.08); color: var(--gold); font-weight: 700; }
-  tr.leader-row td:first-child { color: var(--green-bright); font-weight: 800; }
 
   /* Arena HUD */
   .hud {
@@ -622,7 +600,7 @@
     <div class="brand-badge">PS</div>
     <div>
       <h1>Gelanggang Pencak Silat</h1>
-      <span>Tournament Cup &amp; Liga Android</span>
+      <span>Tournament Cup Android</span>
     </div>
   </div>
   <div class="header-actions">
@@ -637,15 +615,11 @@
     <div class="hero">
       <span class="hero-tag">Prototipe Mobile-First</span>
       <h2>Kuasai Gelanggang, Rebut Sabuk Juara</h2>
-      <p>Pilih pendekar andalanmu lalu bertanding dalam format <strong>Tournament Cup</strong> (sistem gugur 8 pesilat) atau <strong>Liga Silat</strong> (klasemen 6 pesilat). Menggunakan aturan skor juri: Pukulan +1, Tendangan +2, Bantingan +3.</p>
+      <p>Pilih pendekar andalanmu lalu bertanding dalam format <strong>Tournament Cup</strong> (sistem gugur 8 pesilat). Menggunakan aturan skor juri: Pukulan +1, Tendangan +2, Bantingan +3.</p>
       <div class="stats-row">
         <div class="stat-pill">
           <div class="val" id="stat-cup">0</div>
           <div class="lbl">Juara Cup</div>
-        </div>
-        <div class="stat-pill">
-          <div class="val" id="stat-league">0</div>
-          <div class="lbl">Juara Liga</div>
         </div>
         <div class="stat-pill">
           <div class="val" id="stat-wins">0</div>
@@ -666,10 +640,6 @@
           <strong>🏆 Tournament Cup (8 Pesilat)</strong>
           <small>Sistem gugur cepat: Perempat Final → Semifinal → Final. Kalah langsung tersingkir.</small>
         </button>
-        <button class="mode-btn league" id="btn-start-league">
-          <strong>📊 Liga Silat (6 Pesilat)</strong>
-          <small>Sistem kompetisi penuh 5 pekan. Menang 3 poin, Seri 1 poin, rebut posisi puncak klasemen.</small>
-        </button>
       </div>
     </div>
   </section>
@@ -688,39 +658,6 @@
     </div>
     <div class="card">
       <div class="bracket-rounds" id="cup-bracket"></div>
-    </div>
-  </section>
-
-  <!-- LEAGUE VIEW -->
-  <section id="view-league" class="view">
-    <div class="card row-actions">
-      <div>
-        <span class="badge-pill" style="background:rgba(34,197,94,0.16);color:#4ade80;">Liga Silat</span>
-        <h3 style="margin:4px 0 0 0;font-size:17px;" id="league-status-title">Klasemen Pekan 1 / 5</h3>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="secondary-btn" id="btn-league-reset">Reset Liga</button>
-        <button class="primary-btn" id="btn-league-fight">Mainkan Pekan Berikutnya</button>
-      </div>
-    </div>
-    <div class="card">
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Pesilat</th>
-              <th>M</th>
-              <th>W</th>
-              <th>S</th>
-              <th>K</th>
-              <th>Skor+</th>
-              <th>Poin</th>
-            </tr>
-          </thead>
-          <tbody id="league-tbody"></tbody>
-        </table>
-      </div>
     </div>
   </section>
 
@@ -797,7 +734,7 @@
   const TOTAL_ROUNDS = 3;
   const ROUND_SECONDS = 25;
 
-  let save = { cupWins: 0, leagueWins: 0, totalWins: 0 };
+  let save = { cupWins: 0, totalWins: 0 };
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (raw) save = Object.assign(save, JSON.parse(raw));
@@ -806,7 +743,6 @@
   function persistSave() {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {}
     document.getElementById('stat-cup').textContent = save.cupWins;
-    document.getElementById('stat-league').textContent = save.leagueWins;
     document.getElementById('stat-wins').textContent = save.totalWins;
   }
 
@@ -864,9 +800,7 @@
 
   // App State
   let selectedId = 'raka';
-  let currentMode = null; // 'cup' | 'league'
   let cupState = null;
-  let leagueState = null;
 
   // Views
   function showView(id) {
@@ -1037,92 +971,7 @@
     }
   }
 
-  // ---------------- LEAGUE MODE ----------------
-  function initLeague() {
-    const player = getFighter(selectedId);
-    const others = shuffle(ROSTER.filter(f => f.id !== selectedId)).slice(0, 5);
-    const teams = [player, ...others];
-    // Circle method round-robin (6 teams => 5 weeks)
-    const ids = teams.map(t => t.id);
-    const schedule = [];
-    for (let w = 0; w < 5; w++) {
-      const weekMatches = [];
-      for (let i = 0; i < 3; i++) {
-        weekMatches.push([ids[i], ids[5 - i]]);
-      }
-      schedule.push(weekMatches);
-      // rotate keeping index 0 fixed
-      const last = ids.pop();
-      ids.splice(1, 0, last);
-    }
-
-    const table = {};
-    teams.forEach(t => {
-      table[t.id] = { fighter: t, p: 0, w: 0, d: 0, l: 0, sf: 0, pts: 0 };
-    });
-
-    leagueState = { week: 0, schedule, table, done: false };
-    renderLeague();
-    showView('view-league');
-  }
-
-  function applyLeagueResult(idA, idB, scoreA, scoreB) {
-    const A = leagueState.table[idA];
-    const B = leagueState.table[idB];
-    A.p += 1; B.p += 1;
-    A.sf += scoreA; B.sf += scoreB;
-    if (scoreA > scoreB) {
-      A.w += 1; A.pts += 3;
-      B.l += 1;
-    } else if (scoreB > scoreA) {
-      B.w += 1; B.pts += 3;
-      A.l += 1;
-    } else {
-      A.d += 1; A.pts += 1;
-      B.d += 1; B.pts += 1;
-    }
-  }
-
-  function renderLeague() {
-    const rows = Object.values(leagueState.table).sort((a, b) => {
-      if (b.pts !== a.pts) return b.pts - a.pts;
-      if (b.w !== a.w) return b.w - a.w;
-      return b.sf - a.sf;
-    });
-    const tbody = document.getElementById('league-tbody');
-    tbody.innerHTML = '';
-    rows.forEach((r, idx) => {
-      const tr = document.createElement('tr');
-      if (r.fighter.id === selectedId) tr.classList.add('me-row');
-      if (idx === 0) tr.classList.add('leader-row');
-      tr.innerHTML = `
-        <td>${idx + 1}</td>
-        <td>${r.fighter.name} <small style="color:#93a3b0">${r.fighter.style}</small></td>
-        <td>${r.p}</td>
-        <td>${r.w}</td>
-        <td>${r.d}</td>
-        <td>${r.l}</td>
-        <td>${r.sf}</td>
-        <td><strong>${r.pts}</strong></td>
-      `;
-      tbody.appendChild(tr);
-    });
-
-    const titleEl = document.getElementById('league-status-title');
-    const fightBtn = document.getElementById('btn-league-fight');
-    if (leagueState.done) {
-      const champ = rows[0].fighter;
-      titleEl.textContent = champ.id === selectedId
-        ? '🏆 Selamat! Kamu Juara Liga Silat!'
-        : `Juara Liga: ${champ.name}`;
-      fightBtn.textContent = 'Liga Selesai';
-      fightBtn.disabled = true;
-    } else {
-      titleEl.textContent = `Klasemen Pekan ${leagueState.week + 1} / 5`;
-      fightBtn.textContent = 'Mainkan Pekan Berikutnya';
-      fightBtn.disabled = false;
-    }
-  }
+  
 
   // ---------------- ARENA ENGINE ----------------
   const canvas = document.getElementById('arena-canvas');
@@ -1173,7 +1022,6 @@
   }
 
   function startMatch(playerFighter, oppFighter, modeContext) {
-    currentMode = modeContext.mode;
     match = {
       p1: makeActor(playerFighter, 250, 1, 'red'),
       p2: makeActor(oppFighter, 550, -1, 'blue'),
@@ -1405,31 +1253,6 @@
       advanceCupRoundIfComplete();
       showOverlay(headline, sub, [
         { label: 'Lihat Bagan Cup', primary: true, onClick: () => { hideOverlay(); renderCup(); showView('view-cup'); } }
-      ]);
-    } else if (match.modeContext.mode === 'league') {
-      const { weekMatches } = match.modeContext;
-      weekMatches.forEach(([aId, bId]) => {
-        if (aId === p1.fighter.id && bId === p2.fighter.id) {
-          applyLeagueResult(aId, bId, p1.score, p2.score);
-        } else if (bId === p1.fighter.id && aId === p2.fighter.id) {
-          applyLeagueResult(aId, bId, p2.score, p1.score);
-        } else {
-          const sA = Math.floor(Math.random() * 8) + 2;
-          const sB = Math.floor(Math.random() * 8) + 2;
-          applyLeagueResult(aId, bId, sA, sB);
-        }
-      });
-      leagueState.week += 1;
-      if (leagueState.week >= 5) {
-        leagueState.done = true;
-        const top = Object.values(leagueState.table).sort((a, b) => b.pts - a.pts || b.w - a.w || b.sf - a.sf)[0];
-        if (top.fighter.id === selectedId) {
-          save.leagueWins += 1;
-          persistSave();
-        }
-      }
-      showOverlay(headline, sub, [
-        { label: 'Lihat Klasemen', primary: true, onClick: () => { hideOverlay(); renderLeague(); showView('view-league'); } }
       ]);
     }
   }
@@ -1726,9 +1549,7 @@
   });
 
   document.getElementById('btn-start-cup').addEventListener('click', () => { ensureAudio(); initCup(); });
-  document.getElementById('btn-start-league').addEventListener('click', () => { ensureAudio(); initLeague(); });
   document.getElementById('btn-cup-reset').addEventListener('click', initCup);
-  document.getElementById('btn-league-reset').addEventListener('click', initLeague);
 
   document.getElementById('btn-cup-fight').addEventListener('click', () => {
     if (!cupState.playerAlive) { initCup(); return; }
@@ -1736,14 +1557,6 @@
     if (!nm) return;
     const opp = nm.match.a.id === selectedId ? nm.match.b : nm.match.a;
     startMatch(getFighter(selectedId), opp, { mode: 'cup', round: nm.round, index: nm.index });
-  });
-
-  document.getElementById('btn-league-fight').addEventListener('click', () => {
-    if (!leagueState || leagueState.done) return;
-    const weekMatches = leagueState.schedule[leagueState.week];
-    const pm = weekMatches.find(([a, b]) => a === selectedId || b === selectedId);
-    const oppId = pm[0] === selectedId ? pm[1] : pm[0];
-    startMatch(getFighter(selectedId), getFighter(oppId), { mode: 'league', weekMatches });
   });
 
   function bindHold(btnId, key) {

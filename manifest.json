@@ -1,7 +1,7 @@
 {
-  "name": "Gelanggang Pencak Silat — Cup & Liga",
+  "name": "Gelanggang Pencak Silat — Tournament Cup",
   "short_name": "Silat Cup",
-  "description": "Game arena Pencak Silat dengan mode Tournament Cup (sistem gugur) dan Liga Silat (klasemen) untuk Android.",
+  "description": "Game arena Pencak Silat dengan mode Tournament Cup (sistem gugur 8 pesilat) untuk Android.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
