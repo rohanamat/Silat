@@ -68,15 +68,12 @@
   .brand-badge {
     width: 34px;
     height: 34px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #d97706, #b91c1c);
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-    font-size: 16px;
-    color: #fff;
+    border-radius: 9px;
+    overflow: hidden;
     flex-shrink: 0;
-    box-shadow: 0 2px 10px rgba(217, 119, 6, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: block;
+    object-fit: cover;
   }
 
   .brand h1 {
@@ -614,15 +611,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Silat Cup">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="manifest" href="./manifest.json?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2">
+<link rel="apple-touch-icon" href="./icon-192.png?v=2">
 </head>
 <body>
 
 <header>
   <div class="brand">
-    <div class="brand-badge">PS</div>
+    <img class="brand-badge" src="./icon-192.png?v=2" alt="SILAT">
     <div>
       <h1>Gelanggang Pencak Silat</h1>
       <span>Tournament Cup Android</span>
