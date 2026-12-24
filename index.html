@@ -346,6 +346,32 @@
 
   .secondary-btn:hover { border-color: #4b5d6c; }
 
+  .cta-cup {
+    width: 100%;
+    padding: 15px 16px;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.28);
+    flex-shrink: 0;
+  }
+
+  .cta-cup span {
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    color: #111827;
+  }
+
+  .cta-cup small {
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(17, 24, 39, 0.78);
+  }
+
   /* Bracket */
   #view-cup > .card:last-child {
     flex: 1;
@@ -626,7 +652,7 @@
     </div>
   </div>
   <div class="header-actions">
-    <button class="icon-btn" id="btn-home" title="Beranda">🏠 Menu</button>
+    <button class="icon-btn" id="btn-home" title="Beranda" style="display:none;">🏠 Menu</button>
     <button class="icon-btn" id="btn-sound" title="Suara">🔊 Suara</button>
   </div>
 </header>
@@ -635,9 +661,8 @@
   <!-- MENU VIEW -->
   <section id="view-menu" class="view active">
     <div class="hero">
-      <span class="hero-tag">Prototipe Mobile-First</span>
       <h2>Kuasai Gelanggang, Rebut Sabuk Juara</h2>
-      <p>Pilih pendekar andalanmu lalu bertanding dalam format <strong>Tournament Cup</strong> (sistem gugur 8 pesilat). Menggunakan aturan skor juri: Pukulan +1, Tendangan +2, Bantingan +3.</p>
+      <p>Sistem gugur 8 pesilat • Pukulan +1, Tendangan +2, Bantingan +3.</p>
       <div class="stats-row">
         <div class="stat-pill">
           <div class="val" id="stat-cup">0</div>
@@ -655,15 +680,10 @@
       <div class="fighter-grid" id="fighter-grid"></div>
     </div>
 
-    <div class="card">
-      <h3 class="section-title">2. Pilih Mode Kompetisi</h3>
-      <div class="mode-grid">
-        <button class="mode-btn cup" id="btn-start-cup">
-          <strong>🏆 Tournament Cup (8 Pesilat)</strong>
-          <small>Sistem gugur cepat: Perempat Final → Semifinal → Final. Kalah langsung tersingkir.</small>
-        </button>
-      </div>
-    </div>
+    <button class="primary-btn cta-cup" id="btn-start-cup">
+      <span>🏆 MULAI TURNAMEN</span>
+      <small>Sistem Gugur 8 Pesilat • Perempat Final → Final</small>
+    </button>
   </section>
 
   <!-- CUP BRACKET VIEW -->
@@ -828,6 +848,8 @@
   function showView(id) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById(id).classList.add('active');
+    const homeBtn = document.getElementById('btn-home');
+    if (homeBtn) homeBtn.style.display = (id === 'view-menu') ? 'none' : 'inline-flex';
     if (id !== 'view-arena') stopArenaLoop();
     if (id === 'view-arena') resizeCanvas();
   }
