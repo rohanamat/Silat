@@ -697,6 +697,117 @@
     background: var(--gold-dim);
     color: var(--gold);
   }
+
+  /* --- Full-Body Perguruan Carousel --- */
+  .carousel-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px 12px;
+    flex: 1;
+    min-height: 0;
+  }
+  .carousel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .carousel-head .section-title { margin: 0; }
+  .carousel-dots {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .carousel-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .carousel-dot.active {
+    width: 18px;
+    border-radius: 4px;
+    background: #f5b942;
+  }
+  .carousel-stage {
+    position: relative;
+    flex: 1;
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background:
+      radial-gradient(ellipse 68% 50% at 50% 82%, rgba(16, 185, 129, 0.22), transparent 72%),
+      radial-gradient(ellipse 55% 60% at 50% 30%, rgba(245, 185, 66, 0.11), transparent 75%),
+      linear-gradient(180deg, #0b1412 0%, #101e1a 68%, #0a1411 100%);
+    border: 1px solid rgba(255,255,255,0.08);
+    overflow: hidden;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  #char-preview-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .car-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(15, 23, 21, 0.72);
+    color: #f8fafc;
+    font-size: 16px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 3;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .car-arrow:active { transform: translateY(-50%) scale(0.92); background: rgba(245, 185, 66, 0.3); }
+  .car-arrow.prev { left: 8px; }
+  .car-arrow.next { right: 8px; }
+  .carousel-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 2px;
+  }
+  .carousel-meta .sel-info strong {
+    font-size: 16px;
+    color: #f5b942;
+    letter-spacing: 0.2px;
+  }
+  .carousel-meta .sel-bars {
+    flex: 1;
+    max-width: 185px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .carousel-swipe-hint {
+    position: absolute;
+    bottom: 7px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: rgba(226, 232, 240, 0.48);
+    letter-spacing: 0.3px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
 </style>
 <meta name="theme-color" content="#0b1014">
 <meta name="mobile-web-app-capable" content="yes">
@@ -728,7 +839,6 @@
   <section id="view-menu" class="view active">
     <div class="hero">
       <h2>Kuasai Gelanggang, Rebut Sabuk Juara</h2>
-      <p>Sistem gugur 8 pesilat • Pukulan +1, Tendangan +2, Bantingan +3.</p>
       <div class="stats-row">
         <div class="stat-pill">
           <div class="val" id="stat-cup">0</div>
@@ -741,15 +851,22 @@
       </div>
     </div>
 
-    <div class="card">
-      <h3 class="section-title">1. Pilih Perguruan (10 Srikandi &amp; Pendekar)</h3>
-      <div class="fighter-grid" id="fighter-grid"></div>
-      <div class="selected-detail" id="selected-detail"></div>
+    <div class="card carousel-card">
+      <div class="carousel-head">
+        <h3 class="section-title">Pilih Perguruan</h3>
+        <div class="carousel-dots" id="carousel-dots"></div>
+      </div>
+      <div class="carousel-stage" id="carousel-stage">
+        <button type="button" class="car-arrow prev" id="car-prev" aria-label="Sebelumnya">◀</button>
+        <canvas id="char-preview-canvas"></canvas>
+        <button type="button" class="car-arrow next" id="car-next" aria-label="Berikutnya">▶</button>
+        <div class="carousel-swipe-hint">Geser kiri / kanan</div>
+      </div>
+      <div class="carousel-meta" id="selected-detail"></div>
     </div>
 
     <button class="primary-btn cta-cup" id="btn-start-cup">
       <span>🏆 MULAI TURNAMEN</span>
-      <small>Sistem Gugur 8 Pesilat • Perempat Final → Final</small>
     </button>
   </section>
 
@@ -828,16 +945,12 @@
   'use strict';
 
   const ROSTER = [
-    { id: 'ikspi',  name: 'IKSPI Kera Sakti',    short: 'IKSPI',   style: 'Hitam • Sabuk Biru',   top: '#141921', pants: '#141921', trim: '#e2e8f0', sash: '#2563eb', color: '#2563eb', pwr: 84, spd: 82, def: 78, stam: 82 },
-    { id: 'psht',   name: 'PSHT',                short: 'PSHT',    style: 'Hitam • Sabuk Putih',  top: '#141921', pants: '#141921', trim: '#cbd5e1', sash: '#f8fafc', color: '#e2e8f0', pwr: 82, spd: 80, def: 84, stam: 84 },
-    { id: 'tapak',  name: 'Tapak Suci',          short: 'Tapak',   style: 'Merah • Sabuk Biru',   top: '#dc2626', pants: '#dc2626', trim: '#facc15', sash: '#2563eb', color: '#ef4444', pwr: 86, spd: 84, def: 76, stam: 80 },
-    { id: 'pshw',   name: 'PSHW',                short: 'PSHW',    style: 'Navy • Sabuk Kuning',  top: '#1e2942', pants: '#1e2942', trim: '#facc15', sash: '#facc15', color: '#eab308', pwr: 80, spd: 82, def: 82, stam: 86 },
-    { id: 'pagar',  name: 'Pagar Nusa',          short: 'P. Nusa', style: 'Hitam • Sabuk Hijau',  top: '#141921', pants: '#141921', trim: '#22c55e', sash: '#16a34a', color: '#22c55e', pwr: 82, spd: 78, def: 86, stam: 82 },
-    { id: 'pd',     name: 'Perisai Diri',        short: 'P. Diri', style: 'Putih • Sabuk Merah',  top: '#f1f5f9', pants: '#f1f5f9', trim: '#dc2626', sash: '#dc2626', color: '#f87171', pwr: 78, spd: 90, def: 80, stam: 86 },
-    { id: 'mp',     name: 'Merpati Putih',       short: 'M. Putih',style: 'Putih-Hitam • Merah',  top: '#f1f5f9', pants: '#141921', trim: '#dc2626', sash: '#dc2626', color: '#cbd5e1', pwr: 88, spd: 78, def: 82, stam: 80 },
-    { id: 'pscp',   name: 'PSCP',                short: 'PSCP',    style: 'Hitam • Sabuk Putih',  top: '#141921', pants: '#141921', trim: '#f8fafc', sash: '#f8fafc', color: '#94a3b8', pwr: 80, spd: 84, def: 80, stam: 84 },
-    { id: 'asad',   name: 'Persinas Asad',       short: 'Asad',    style: 'Hijau • Sabuk Putih',  top: '#5a8f29', pants: '#5a8f29', trim: '#facc15', sash: '#f8fafc', color: '#84cc16', pwr: 82, spd: 78, def: 84, stam: 84 },
-    { id: 'padj',   name: 'Padjadjaran Nas.',    short: 'Padjad.', style: 'Navy • Sabuk Oranye',  top: '#1e2942', pants: '#1e2942', trim: '#fb923c', sash: '#f97316', color: '#f97316', pwr: 84, spd: 86, def: 76, stam: 82 }
+    { id: 'ikspi',  name: 'IKSPI Kera Sakti', short: 'IKSPI',    top: '#161b22', pants: '#161b22', trim: '#f8fafc', sash: '#2563eb', color: '#2563eb', pwr: 84, spd: 82, def: 78, stam: 82 },
+    { id: 'psht',   name: 'PSHT',             short: 'PSHT',     top: '#111418', pants: '#111418', trim: '#e2e8f0', sash: '#f8fafc', color: '#e2e8f0', pwr: 82, spd: 80, def: 84, stam: 84 },
+    { id: 'tapak',  name: 'Tapak Suci',       short: 'Tapak',    top: '#dc2626', pants: '#dc2626', trim: '#facc15', sash: '#2563eb', color: '#ef4444', pwr: 86, spd: 84, def: 76, stam: 80 },
+    { id: 'pagar',  name: 'Pagar Nusa',       short: 'P. Nusa',  top: '#181c20', pants: '#181c20', trim: '#22c55e', sash: '#16a34a', color: '#22c55e', pwr: 82, spd: 78, def: 86, stam: 82 },
+    { id: 'pd',     name: 'Perisai Diri',     short: 'P. Diri',  top: '#f1f5f9', pants: '#f1f5f9', trim: '#991b1b', sash: '#991b1b', color: '#f87171', pwr: 78, spd: 90, def: 80, stam: 86 },
+    { id: 'mp',     name: 'Merpati Putih',    short: 'M. Putih', top: '#f1f5f9', pants: '#141921', trim: '#dc2626', sash: '#dc2626', color: '#cbd5e1', pwr: 88, spd: 78, def: 82, stam: 80 }
   ];
 
   const SAVE_KEY = 'gelanggang_silat_save_v1';
@@ -925,6 +1038,7 @@
     if (homeBtn) homeBtn.style.display = (id === 'view-menu') ? 'none' : 'inline-flex';
     if (id !== 'view-arena') stopArenaLoop();
     if (id === 'view-arena') resizeCanvas();
+    if (id === 'view-menu') startPreviewLoop(); else stopPreviewLoop();
   }
 
   // Render Fighter Grid
@@ -942,30 +1056,461 @@
     return f.name[0];
   }
 
-  function renderRoster() {
-    const grid = document.getElementById('fighter-grid');
-    grid.innerHTML = '';
-    ROSTER.forEach(f => {
-      const btn = document.createElement('button');
-      btn.className = 'fighter-card' + (f.id === selectedId ? ' selected' : '');
-      btn.innerHTML = `
-        <div class="uni-swatch" title="${f.style}">
-          <div class="u-top" style="background:${f.top}"><div class="u-trim" style="background:${f.trim}"></div></div>
-          <div class="u-belt" style="background:${f.sash}"></div>
-          <div class="u-pants" style="background:${f.pants}"></div>
-        </div>
-        <div style="min-width:0;flex:1;">
-          <div class="fighter-name">${f.name}</div>
-          <div class="fighter-style">${f.style}</div>
-        </div>
-      `;
-      btn.addEventListener('click', () => {
-        selectedId = f.id;
-        renderRoster();
-        playTone(520, 0.06, 'sine', 0.06);
+  let previewRaf = null;
+  let previewTime = 0;
+  let previewLastTs = 0;
+  let carouselControlsBound = false;
+
+  function selectPerguruanByOffset(delta) {
+    const idx = Math.max(0, ROSTER.findIndex(f => f.id === selectedId));
+    const nextIdx = (idx + delta + ROSTER.length) % ROSTER.length;
+    selectedId = ROSTER[nextIdx].id;
+    renderRoster();
+    playTone(520, 0.06, 'sine', 0.06);
+  }
+
+  function bindCarouselControls() {
+    if (carouselControlsBound) return;
+    carouselControlsBound = true;
+    const prevBtn = document.getElementById('car-prev');
+    const nextBtn = document.getElementById('car-next');
+    const stage = document.getElementById('carousel-stage');
+    if (prevBtn) prevBtn.addEventListener('click', () => selectPerguruanByOffset(-1));
+    if (nextBtn) nextBtn.addEventListener('click', () => selectPerguruanByOffset(1));
+    if (stage) {
+      let startX = null;
+      stage.addEventListener('pointerdown', e => {
+        if (e.target.closest('button')) return;
+        startX = e.clientX;
       });
-      grid.appendChild(btn);
-    });
+      stage.addEventListener('pointerup', e => {
+        if (startX === null) return;
+        const dx = e.clientX - startX;
+        startX = null;
+        if (Math.abs(dx) > 36) selectPerguruanByOffset(dx < 0 ? 1 : -1);
+      });
+      stage.addEventListener('pointercancel', () => { startX = null; });
+    }
+  }
+
+  function drawPreviewLimb(pctx, x1, y1, x2, y2, w, color) {
+    pctx.strokeStyle = color;
+    pctx.lineWidth = w;
+    pctx.lineCap = 'round';
+    pctx.beginPath();
+    pctx.moveTo(x1, y1);
+    pctx.lineTo(x2, y2);
+    pctx.stroke();
+  }
+
+  function drawFullBodyPreview(pctx, w, h, f, t) {
+    pctx.clearRect(0, 0, w, h);
+    const scale = Math.min(w / 230, h / 258);
+    const cx = w * 0.5;
+    const baseY = h * 0.89;
+
+    // Subtle circular gelanggang glow under feet
+    pctx.save();
+    pctx.translate(cx, baseY);
+    pctx.scale(scale, scale);
+
+    pctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    pctx.lineWidth = 2;
+    pctx.beginPath();
+    pctx.ellipse(0, 2, 74, 15, 0, 0, Math.PI * 2);
+    pctx.stroke();
+
+    pctx.fillStyle = 'rgba(0,0,0,0.45)';
+    pctx.beginPath();
+    pctx.ellipse(0, 2, 52, 10, 0, 0, Math.PI * 2);
+    pctx.fill();
+
+    // Signature Gerakan Seni motion curves per Perguruan
+    const s1 = Math.sin(t * 2.1);
+    const s2 = Math.cos(t * 2.1);
+    const sFast = Math.sin(t * 3.1);
+    let crouch = 6 + (s1 * 0.5 + 0.5) * 8;
+    let bodyTilt = s2 * 0.05;
+    let lArm = { ex: -44, ey: -116, hx: -62 + s1 * 12, hy: -136 + s2 * 14 };
+    let rArm = { ex: 44, ey: -116, hx: 58 - s2 * 10, hy: -124 + s1 * 16 };
+    let lFootX = -32, rFootX = 32;
+
+    if (f.id === 'ikspi') {
+      // Kuda-kuda Kera: low agile crouch, one claw hand raised high, one low curving
+      crouch = 12 + Math.abs(sFast) * 8;
+      bodyTilt = 0.07 * s2;
+      lFootX = -38; rFootX = 36;
+      lArm = { ex: -48, ey: -122 + crouch * 0.3, hx: -58 + s1 * 10, hy: -164 + s2 * 10 };
+      rArm = { ex: 46, ey: -102 + crouch * 0.3, hx: 64 + s2 * 8, hy: -118 - s1 * 12 };
+    } else if (f.id === 'psht') {
+      // Pasang tengah / salam tenang: poised sweeping palms
+      crouch = 5 + Math.sin(t * 1.5) * 4;
+      bodyTilt = 0.025 * s1;
+      lFootX = -34; rFootX = 34;
+      lArm = { ex: -42, ey: -112, hx: -24 + s1 * 16, hy: -144 + s2 * 6 };
+      rArm = { ex: 42, ey: -112, hx: 22 - s1 * 16, hy: -134 - s2 * 6 };
+    } else if (f.id === 'tapak') {
+      // Gerak mawar / naga: sweeping diagonal open-palm stance
+      crouch = 10 + (s1 * 0.5 + 0.5) * 6;
+      bodyTilt = -0.05 * s1;
+      lFootX = -40; rFootX = 38;
+      lArm = { ex: -46, ey: -116, hx: -70 + s2 * 10, hy: -138 + s1 * 12 };
+      rArm = { ex: 44, ey: -120, hx: 36 + s1 * 14, hy: -152 + s2 * 10 };
+    } else if (f.id === 'pagar') {
+      // Kuda-kuda kokoh: crisp cross-block and rising palm
+      crouch = 9 + Math.sin(t * 1.8) * 5;
+      bodyTilt = 0.03 * s2;
+      lFootX = -36; rFootX = 36;
+      lArm = { ex: -38, ey: -108, hx: -12 + s1 * 10, hy: -132 + s2 * 10 };
+      rArm = { ex: 44, ey: -112, hx: 58 - s1 * 12, hy: -146 + s2 * 10 };
+    } else if (f.id === 'pd') {
+      // Elang / ringan: buoyant agile sweeps
+      crouch = 4 + Math.abs(Math.sin(t * 2.5)) * 8;
+      bodyTilt = 0.06 * s1;
+      lFootX = -30; rFootX = 34;
+      lArm = { ex: -46, ey: -120, hx: -68 - s1 * 8, hy: -150 + s2 * 12 };
+      rArm = { ex: 44, ey: -106, hx: 52 + s2 * 14, hy: -128 - s1 * 14 };
+    } else if (f.id === 'mp') {
+      // Olah napas / tata gerak: measured centered double-palm flow
+      const br = Math.sin(t * 1.6);
+      crouch = 7 + (br * 0.5 + 0.5) * 5;
+      bodyTilt = 0;
+      lFootX = -35; rFootX = 35;
+      lArm = { ex: -40 - br * 5, ey: -108, hx: -18 - br * 8, hy: -128 - br * 6 };
+      rArm = { ex: 40 + br * 5, ey: -108, hx: 18 + br * 8, hy: -128 - br * 6 };
+    }
+
+    const skin = '#e0ac82';
+    const hipY = -82 + crouch * 0.7;
+    const shY = -142 + crouch;
+    const headY = -170 + crouch;
+    const sway = Math.sin(t * 2.6) * 5;
+
+    // --- LEGS (long pants, bare feet) ---
+    const lKneeX = lFootX * 0.9 - 6;
+    const rKneeX = rFootX * 0.9 + 6;
+    const kneeY = -42 + crouch * 0.45;
+    drawPreviewLimb(pctx, -12, hipY, lKneeX, kneeY, 22, f.pants);
+    drawPreviewLimb(pctx, lKneeX, kneeY, lFootX, -6, 19, f.pants);
+    drawPreviewLimb(pctx, 12, hipY, rKneeX, kneeY, 22, f.pants);
+    drawPreviewLimb(pctx, rKneeX, kneeY, rFootX, -6, 19, f.pants);
+
+    // Tapak Suci yellow ankle trim bands!
+    if (f.id === 'tapak') {
+      pctx.strokeStyle = '#facc15';
+      pctx.lineWidth = 4.5;
+      pctx.beginPath();
+      pctx.moveTo(lFootX - 9, -11); pctx.lineTo(lFootX + 9, -11);
+      pctx.moveTo(rFootX - 9, -11); pctx.lineTo(rFootX + 9, -11);
+      pctx.stroke();
+    }
+
+    // Bare feet
+    pctx.fillStyle = skin;
+    pctx.beginPath();
+    pctx.ellipse(lFootX - 3, -3, 13, 5.5, 0, 0, Math.PI * 2);
+    pctx.ellipse(rFootX + 3, -3, 13, 5.5, 0, 0, Math.PI * 2);
+    pctx.fill();
+
+    // Rotate upper body slightly for natural jurus posture
+    pctx.save();
+    pctx.translate(0, hipY);
+    pctx.rotate(bodyTilt);
+    pctx.translate(0, -hipY);
+
+    // --- ARMS (full long-sleeve matching exact Perguruan top!) ---
+    drawPreviewLimb(pctx, -24, shY + 10, lArm.ex, lArm.ey, 17, f.top);
+    drawPreviewLimb(pctx, lArm.ex, lArm.ey, lArm.hx, lArm.hy, 15, f.top);
+    drawPreviewLimb(pctx, 24, shY + 10, rArm.ex, rArm.ey, 17, f.top);
+    drawPreviewLimb(pctx, rArm.ex, rArm.ey, rArm.hx, rArm.hy, 15, f.top);
+
+    // Distinctive wrist cuffs from user's photos
+    if (f.id === 'ikspi') {
+      // Folded thick WHITE wrist cuffs
+      drawPreviewLimb(pctx, lArm.hx, lArm.hy, lArm.hx + (lArm.ex - lArm.hx) * 0.22, lArm.hy + (lArm.ey - lArm.hy) * 0.22, 18, '#f8fafc');
+      drawPreviewLimb(pctx, rArm.hx, rArm.hy, rArm.hx + (rArm.ex - rArm.hx) * 0.22, rArm.hy + (rArm.ey - rArm.hy) * 0.22, 18, '#f8fafc');
+    } else if (f.id === 'tapak') {
+      // Thick YELLOW sleeve trim bands
+      pctx.strokeStyle = '#facc15';
+      pctx.lineWidth = 4.5;
+      pctx.beginPath();
+      pctx.moveTo(lArm.hx - 7, lArm.hy + 3); pctx.lineTo(lArm.hx + 7, lArm.hy + 3);
+      pctx.moveTo(rArm.hx - 7, rArm.hy + 3); pctx.lineTo(rArm.hx + 7, rArm.hy + 3);
+      pctx.stroke();
+    }
+
+    // Open bare hands (no gloves, gerakan seni!)
+    pctx.fillStyle = skin;
+    pctx.beginPath();
+    pctx.ellipse(lArm.hx, lArm.hy - 3, 6.5, 9, -0.25, 0, Math.PI * 2);
+    pctx.ellipse(rArm.hx, rArm.hy - 3, 6.5, 9, 0.25, 0, Math.PI * 2);
+    pctx.fill();
+
+    // --- TORSO: FULL AUTHENTIC UNIFORM (NO BODY PROTECTOR!) ---
+    pctx.fillStyle = f.top;
+    pctx.strokeStyle = (f.top === '#f1f5f9') ? '#cbd5e1' : 'rgba(255,255,255,0.12)';
+    pctx.lineWidth = 1.5;
+    pctx.beginPath();
+    pctx.roundRect(-27, shY, 54, 76, 13);
+    pctx.fill();
+    pctx.stroke();
+
+    // Perguruan-specific collar, placket, buttons, trims & chest emblems from exact user photos!
+    if (f.id === 'ikspi') {
+      // White mandarin collar trim + vertical white placket + 5 white frog buttons + curved white hem
+      pctx.strokeStyle = '#f8fafc';
+      pctx.lineWidth = 2.6;
+      pctx.strokeRect(-11, shY - 3, 22, 7);
+      pctx.fillStyle = '#f8fafc';
+      pctx.fillRect(-2, shY + 4, 4, 72);
+      [14, 28, 42, 62].forEach(dy => {
+        pctx.fillRect(-10, shY + dy, 20, 4);
+      });
+      pctx.beginPath();
+      pctx.moveTo(-25, shY + 72);
+      pctx.quadraticCurveTo(-14, shY + 62, -2, shY + 62);
+      pctx.moveTo(25, shY + 72);
+      pctx.quadraticCurveTo(14, shY + 62, 2, shY + 62);
+      pctx.stroke();
+      // Right chest IPSI circle badge
+      pctx.fillStyle = '#f8fafc';
+      pctx.beginPath(); pctx.arc(-14, shY + 22, 6, 0, Math.PI * 2); pctx.fill();
+      pctx.fillStyle = '#16a34a';
+      pctx.beginPath(); pctx.arc(-14, shY + 22, 3.2, 0, Math.PI * 2); pctx.fill();
+      // Left chest IKSPI red shield + small blue badge
+      pctx.fillStyle = '#dc2626';
+      pctx.beginPath(); pctx.roundRect(8, shY + 16, 12, 13, 3); pctx.fill();
+      pctx.fillStyle = '#facc15';
+      pctx.beginPath(); pctx.arc(14, shY + 22, 3, 0, Math.PI * 2); pctx.fill();
+      pctx.fillStyle = '#2563eb';
+      pctx.fillRect(11, shY + 9, 6, 6);
+    } else if (f.id === 'psht') {
+      // Deep black sakral with white chest lacing cords (tali dada putih)
+      pctx.strokeStyle = '#f8fafc';
+      pctx.lineWidth = 2.2;
+      pctx.beginPath();
+      pctx.moveTo(-4, shY + 3); pctx.lineTo(-2, shY + 28);
+      pctx.moveTo(-6, shY + 9); pctx.lineTo(1, shY + 11);
+      pctx.moveTo(-6, shY + 16); pctx.lineTo(1, shY + 18);
+      pctx.moveTo(-6, shY + 23); pctx.lineTo(1, shY + 25);
+      pctx.stroke();
+      // Left chest PSHT rectangular framed patch with red heart
+      pctx.fillStyle = '#1f2937';
+      pctx.strokeStyle = '#facc15';
+      pctx.lineWidth = 1.5;
+      pctx.fillRect(7, shY + 16, 13, 15);
+      pctx.strokeRect(7, shY + 16, 13, 15);
+      pctx.fillStyle = '#ef4444';
+      pctx.beginPath(); pctx.arc(13.5, shY + 23.5, 3, 0, Math.PI * 2); pctx.fill();
+    } else if (f.id === 'tapak') {
+      // Bright yellow crossover V-collar + glowing Tapak Suci sun/flower emblem
+      pctx.strokeStyle = '#facc15';
+      pctx.lineWidth = 4.5;
+      pctx.beginPath();
+      pctx.moveTo(-10, shY + 1); pctx.lineTo(10, shY + 36);
+      pctx.moveTo(10, shY + 1); pctx.lineTo(-4, shY + 22);
+      pctx.stroke();
+      // Sun emblem on left chest
+      pctx.fillStyle = '#facc15';
+      pctx.beginPath(); pctx.arc(14, shY + 21, 6.2, 0, Math.PI * 2); pctx.fill();
+      pctx.fillStyle = '#2563eb';
+      pctx.beginPath(); pctx.arc(14, shY + 21, 3.2, 0, Math.PI * 2); pctx.fill();
+    } else if (f.id === 'pagar') {
+      // Collared black shirt with center placket & 3 small black buttons
+      pctx.fillStyle = '#0f1215';
+      pctx.fillRect(-4, shY + 2, 8, 38);
+      pctx.fillStyle = '#475569';
+      [11, 21, 31].forEach(dy => {
+        pctx.beginPath(); pctx.arc(0, shY + dy, 1.8, 0, Math.PI * 2); pctx.fill();
+      });
+      // Right chest IPSI badge
+      pctx.fillStyle = '#f8fafc';
+      pctx.beginPath(); pctx.arc(-14, shY + 20, 5.8, 0, Math.PI * 2); pctx.fill();
+      pctx.fillStyle = '#dc2626';
+      pctx.beginPath(); pctx.arc(-14, shY + 20, 2.8, 0, Math.PI * 2); pctx.fill();
+      // Left chest green Pagar Nusa shield
+      pctx.fillStyle = '#16a34a';
+      pctx.strokeStyle = '#f8fafc';
+      pctx.lineWidth = 1.2;
+      pctx.beginPath(); pctx.roundRect(8, shY + 14, 12, 13, 3); pctx.fill(); pctx.stroke();
+    } else if (f.id === 'pd') {
+      // High white mandarin collar
+      pctx.fillStyle = '#f8fafc';
+      pctx.strokeStyle = '#cbd5e1';
+      pctx.lineWidth = 1.4;
+      pctx.beginPath(); pctx.roundRect(-12, shY - 5, 24, 9, 3); pctx.fill(); pctx.stroke();
+      // Right chest small gold-black patch
+      pctx.fillStyle = '#1e293b';
+      pctx.strokeStyle = '#d4a017';
+      pctx.lineWidth = 1.2;
+      pctx.fillRect(-18, shY + 16, 7, 9);
+      pctx.strokeRect(-18, shY + 16, 7, 9);
+      // Left chest dark navy pentagon patch with gold PD
+      pctx.fillStyle = '#0f172a';
+      pctx.beginPath();
+      pctx.moveTo(6, shY + 11); pctx.lineTo(22, shY + 11); pctx.lineTo(22, shY + 27);
+      pctx.lineTo(14, shY + 34); pctx.lineTo(6, shY + 27);
+      pctx.closePath(); pctx.fill();
+      pctx.fillStyle = '#dc2626';
+      pctx.beginPath(); pctx.arc(14, shY + 18, 3.8, 0, Math.PI * 2); pctx.fill();
+      pctx.fillStyle = '#facc15';
+      pctx.font = 'bold 7px serif';
+      pctx.textAlign = 'center';
+      pctx.fillText('PD', 14, shY + 30);
+    } else if (f.id === 'mp') {
+      // Wide bright RED V-collar on pure white shirt
+      pctx.fillStyle = '#dc2626';
+      pctx.beginPath();
+      pctx.moveTo(-14, shY); pctx.lineTo(14, shY);
+      pctx.lineTo(0, shY + 24);
+      pctx.closePath(); pctx.fill();
+      pctx.strokeStyle = '#991b1b';
+      pctx.lineWidth = 1.8;
+      pctx.beginPath();
+      pctx.moveTo(-2, shY + 18); pctx.lineTo(-4, shY + 28);
+      pctx.moveTo(2, shY + 18); pctx.lineTo(4, shY + 28);
+      pctx.stroke();
+      // Right chest IPSI circle badge
+      pctx.fillStyle = '#f8fafc';
+      pctx.strokeStyle = '#dc2626';
+      pctx.lineWidth = 1.2;
+      pctx.beginPath(); pctx.arc(-15, shY + 23, 5.5, 0, Math.PI * 2); pctx.fill(); pctx.stroke();
+    }
+
+    // --- WAIST SASH (SABUK) with flowing tails matching exact photos ---
+    const beltY = hipY - 12;
+    pctx.fillStyle = f.sash;
+    pctx.fillRect(-29, beltY, 58, 12);
+    // Knot
+    pctx.beginPath();
+    pctx.arc(f.id === 'ikspi' ? -12 : (f.id === 'tapak' ? 0 : 12), beltY + 6, 7.5, 0, Math.PI * 2);
+    pctx.fill();
+
+    if (f.id === 'ikspi') {
+      // Long blue swallowtail ribbon on right hip (left side on screen) + gold mark
+      pctx.beginPath();
+      pctx.moveTo(-18, beltY + 10);
+      pctx.lineTo(-22 + sway, beltY + 66);
+      pctx.lineTo(-14 + sway, beltY + 58);
+      pctx.lineTo(-6 + sway, beltY + 66);
+      pctx.lineTo(-7, beltY + 10);
+      pctx.closePath(); pctx.fill();
+      pctx.fillStyle = '#facc15';
+      pctx.beginPath(); pctx.arc(-14 + sway * 0.6, beltY + 42, 4, 0, Math.PI * 2); pctx.fill();
+    } else if (f.id === 'tapak' || f.id === 'mp') {
+      // Two flowing sash tails
+      pctx.beginPath();
+      pctx.moveTo(-5, beltY + 10);
+      pctx.lineTo(-16 + sway, beltY + 54);
+      pctx.lineTo(-6 + sway, beltY + 52);
+      pctx.lineTo(1, beltY + 10);
+      pctx.closePath(); pctx.fill();
+      pctx.beginPath();
+      pctx.moveTo(4, beltY + 10);
+      pctx.lineTo(16 + sway * 0.8, beltY + 58);
+      pctx.lineTo(7 + sway * 0.8, beltY + 54);
+      pctx.lineTo(-1, beltY + 10);
+      pctx.closePath(); pctx.fill();
+    } else {
+      // Single long side sash tail (PSHT mori, Pagar Nusa, Perisai Diri)
+      pctx.beginPath();
+      pctx.moveTo(8, beltY + 10);
+      pctx.lineTo(16 + sway, beltY + 58);
+      pctx.lineTo(6 + sway, beltY + 58);
+      pctx.lineTo(16, beltY + 10);
+      pctx.closePath(); pctx.fill();
+    }
+
+    // --- HEAD & HAIR ---
+    pctx.fillStyle = skin;
+    pctx.fillRect(-7, headY + 14, 14, 14);
+    pctx.beginPath();
+    pctx.arc(0, headY, 20, 0, Math.PI * 2);
+    pctx.fill();
+
+    // Hair cap
+    pctx.fillStyle = '#111827';
+    pctx.beginPath();
+    pctx.arc(0, headY - 5, 20.5, Math.PI * 0.9, Math.PI * 2.1);
+    pctx.fill();
+
+    // Calm focused eyes, brows, subtle confident smile
+    pctx.fillStyle = '#0f172a';
+    pctx.fillRect(-9, headY - 2, 5, 2.8);
+    pctx.fillRect(4, headY - 2, 5, 2.8);
+    pctx.strokeStyle = '#111827';
+    pctx.lineWidth = 2;
+    pctx.beginPath();
+    pctx.moveTo(-11, headY - 7); pctx.lineTo(-3, headY - 6);
+    pctx.moveTo(3, headY - 6); pctx.lineTo(11, headY - 7);
+    pctx.stroke();
+    pctx.strokeStyle = '#7c4a32';
+    pctx.lineWidth = 1.6;
+    pctx.beginPath();
+    pctx.arc(0, headY + 5, 5, 0.2, Math.PI * 0.8);
+    pctx.stroke();
+
+    pctx.restore();
+    pctx.restore();
+  }
+
+  function previewLoop(ts) {
+    const cv = document.getElementById('char-preview-canvas');
+    if (cv && document.getElementById('view-menu').classList.contains('active')) {
+      const dt = Math.min(0.05, previewLastTs ? (ts - previewLastTs) / 1000 : 0.016);
+      previewLastTs = ts;
+      previewTime += dt;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const rect = cv.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const tw = Math.round(rect.width * dpr);
+        const th = Math.round(rect.height * dpr);
+        if (cv.width !== tw || cv.height !== th) {
+          cv.width = tw;
+          cv.height = th;
+        }
+        const pctx = cv.getContext('2d');
+        pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawFullBodyPreview(pctx, rect.width, rect.height, getFighter(selectedId), previewTime);
+      }
+      previewRaf = requestAnimationFrame(previewLoop);
+    } else {
+      previewRaf = null;
+    }
+  }
+
+  function startPreviewLoop() {
+    if (!previewRaf) {
+      previewLastTs = 0;
+      previewRaf = requestAnimationFrame(previewLoop);
+    }
+  }
+
+  function stopPreviewLoop() {
+    if (previewRaf) {
+      cancelAnimationFrame(previewRaf);
+      previewRaf = null;
+    }
+  }
+
+  function renderRoster() {
+    bindCarouselControls();
+    const dots = document.getElementById('carousel-dots');
+    if (dots) {
+      dots.innerHTML = '';
+      ROSTER.forEach(f => {
+        const d = document.createElement('button');
+        d.type = 'button';
+        d.className = 'carousel-dot' + (f.id === selectedId ? ' active' : '');
+        d.setAttribute('aria-label', f.name);
+        d.addEventListener('click', () => {
+          selectedId = f.id;
+          renderRoster();
+          playTone(520, 0.06, 'sine', 0.06);
+        });
+        dots.appendChild(d);
+      });
+    }
 
     const sel = getFighter(selectedId);
     const det = document.getElementById('selected-detail');
@@ -973,7 +1518,6 @@
       det.innerHTML = `
         <div class="sel-info">
           <strong>${sel.name}</strong>
-          <small>${sel.style}</small>
         </div>
         <div class="sel-bars">
           <div class="mini-bar-row"><span>PWR</span><div class="mini-bar"><i style="width:${sel.pwr}%"></i></div></div>
@@ -982,6 +1526,7 @@
         </div>
       `;
     }
+    startPreviewLoop();
   }
 
   function shuffle(arr) {
@@ -1000,8 +1545,12 @@
   // ---------------- CUP MODE ----------------
   function initCup() {
     const player = getFighter(selectedId);
-    const others = shuffle(ROSTER.filter(f => f.id !== selectedId)).slice(0, 7);
-    const participants = [player, ...others];
+    const others = shuffle(ROSTER.filter(f => f.id !== selectedId));
+    while (others.length < 7) {
+      const pick = ROSTER[Math.floor(Math.random() * ROSTER.length)];
+      others.push(Object.assign({}, pick, { id: pick.id + '_c' + others.length, name: pick.name + ' II' }));
+    }
+    const participants = [player, ...others.slice(0, 7)];
     cupState = {
       roundIndex: 0, // 0=QF, 1=SF, 2=F, 3=Done
       rounds: [
